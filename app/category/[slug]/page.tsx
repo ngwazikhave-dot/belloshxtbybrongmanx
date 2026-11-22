@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+
+export const instant = false;
 import { StoreFooter, StoreHeader } from "@/components/layout/store-chrome";
 import { ProductCard } from "@/components/products/product-card";
 import { categories, demoProducts } from "@/lib/catalogue";
