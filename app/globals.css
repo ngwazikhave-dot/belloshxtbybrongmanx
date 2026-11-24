@@ -13,13 +13,25 @@
   --font-sans: var(--font-outfit);
 }
 
-* { box-sizing: border-box; }
-html { background: #F7F3EC; }
-body { margin: 0; background: #F7F3EC; color: #141311; font-family: var(--font-outfit), sans-serif; }
-a { color: inherit; text-decoration: none; }
-button, input, select, textarea { font: inherit; }
-:focus-visible { outline: 3px solid #8F7346; outline-offset: 3px; }
-::selection { color: #F7F3EC; background: #141311; }
+@layer base {
+  html { background: #F7F3EC; }
+  body { background: #F7F3EC; color: #141311; font-family: var(--font-outfit), sans-serif; }
+  :focus-visible { outline: 3px solid #8F7346; outline-offset: 3px; }
+  ::selection { color: #F7F3EC; background: #141311; }
+}
+
+@layer components {
+  @keyframes flex-carousel-rise {
+    from { transform: translateY(24px); }
+    to { transform: translateY(0); }
+  }
+  @keyframes flex-carousel-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .flex-carousel[data-intro="rise"] { animation: flex-carousel-rise 700ms cubic-bezier(.22, 1, .36, 1) both; }
+  .flex-carousel[data-intro="fade"] { animation: flex-carousel-fade 700ms ease-out both; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }

@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.tmp-test/
 
 # next.js
 /.next/
@@ -35,6 +36,9 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# supabase cli link metadata
+/supabase/.temp/
 
 # typescript
 *.tsbuildinfo

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { normalizeMalawiPhone } from "@/lib/phone";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validations/checkout";
+import { orderCookieName, orderCookieToken } from "@/lib/order-token";
 
 export async function placeOrder(input: CheckoutInput) {
   const parsed = checkoutSchema.safeParse(input);
@@ -29,7 +30,13 @@ export async function placeOrder(input: CheckoutInput) {
     if (error || !data?.[0]) throw new Error(error?.message);
     const order = data[0] as { order_number: string; whatsapp_e164: string };
     const cookieStore = await cookies();
-    cookieStore.set("bello-order", order.order_number, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 2, path: "/" });
+    cookieStore.set(orderCookieName(order.order_number), orderCookieToken(order.order_number), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 2,
+      path: `/order/${order.order_number}`,
+    });
     return { ok: true as const, orderNumber: order.order_number, whatsappNumber: order.whatsapp_e164 };
   } catch (error) {
     const message = error instanceof Error ? error.message : "";

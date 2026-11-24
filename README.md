@@ -1,36 +1,156 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BELLO$HXT by Brongman
 
-## Getting Started
+Premium first-grade thrift storefront for Lilongwe, Malawi. Next.js App Router, TypeScript, Tailwind CSS, Supabase Postgres/Auth/Storage, guest checkout, and WhatsApp handoff. Every order is saved in Postgres before WhatsApp opens. Prices, stock, delivery, and totals are calculated on the server.
 
-First, run the development server:
+## What is in the app
+
+- Storefront: home, shop with shareable filters, categories, product detail, cart drawer and page, guest checkout, private confirmation, privacy.
+- Admin: email/password sign in, dashboard, product CRUD with image uploads and variants, order operations with stock effects, categories, store settings, banner, homepage toggles, homepage slides.
+- Interface: soap-bubble glass controls from `components/soap-bubble` wrap storefront and admin actions, with a shared light material in `lib/soap-bubble-theme.ts`. The homepage hero uses `FlexCarousel` for two or more active slides and a still image for one.
+- Security: RLS on every table, service-role only on the server, admin checks in the layout and in every mutation, httpOnly per-order confirmation cookie, rate limits stored in Postgres.
+
+## 1. Create a Supabase project
+
+Create a project at [supabase.com](https://supabase.com). Copy the project URL, anon key, and service-role key from Project Settings → API.
+
+## 2. Run migrations, then seed
+
+Install the Supabase CLI, link the project, and push the SQL in order:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+supabase link --project-ref <project-ref>
+supabase db push
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Or paste these files into the SQL editor in this order:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. `supabase/migrations/20261122164900_bello_storefront.sql`
+2. `supabase/migrations/20261122190000_order_functions.sql`
+3. `supabase/migrations/20261123120000_order_operations.sql`
+4. `supabase/migrations/20261123130000_admin_save_product.sql`
+5. `supabase/migrations/20261124120000_harden_function_grants.sql`
+6. `supabase/migrations/20261124130000_homepage_slides.sql`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+For a one-paste setup, use `supabase/setup.sql`. It combines all six migrations in the same order.
 
-## Learn More
+Then run `supabase/seed.sql` in development only. It adds four categories, ten sample products, variants for clothing and shoes, two iPhones with honest condition notes, and a quote-mode delivery setting. All seed products have `verified_authentic = false`.
 
-To learn more about Next.js, take a look at the following resources:
+## 3. Create the storage bucket
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The migrations create a public `catalogue` bucket with a 5MB limit and JPEG/PNG/WebP allow-list. If your Supabase project already has it, confirm:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Bucket name: `catalogue`
+- Public: yes
+- File size limit: 5MB
+- MIME types: `image/jpeg`, `image/png`, `image/webp`
+- No SVG uploads
 
-## Deploy on Vercel
+Uploads run through server actions after an admin check, using the service role.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 4. Create the first auth user
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+In the Supabase dashboard: Authentication → Users → Add user. Set an email and password. Do not enable public sign-up in the app; there is no sign-up page.
+
+## 5. Insert the matching admin profile
+
+Copy the new user's UUID and run:
+
+```sql
+insert into public.admin_profiles (auth_user_id, full_name, role, is_active)
+values ('<auth-user-uuid>', 'Your Name', 'owner', true);
+```
+
+Only users with an active `admin_profiles` row can open `/admin` or run admin actions.
+
+## 6. Fill `.env.local`
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
+ORDER_IP_SALT=<random-long-string>
+ORDER_COOKIE_SECRET=<another-random-long-string>
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+`.env.example` lists the same keys. Never commit real keys. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be prefixed with `NEXT_PUBLIC_`.
+
+## 7. Run locally
+
+```bash
+npm install
+npm run dev
+npm run build
+npm test
+```
+
+`npm test` compiles the pure WhatsApp message builder and runs the Node test suite: full message, omitted optional blocks, long-message shortening, and URL encoding.
+
+## 8. Deploy on Vercel
+
+Import the repository, add the same environment variables, and set `NEXT_PUBLIC_SITE_URL` to the production origin (for example `https://belloshit.example`). Add the production origin to Supabase Auth → URL configuration if you use email links.
+
+## 9. Replace seed products
+
+Delete or deactivate seed products and upload real photographs with honest condition notes before announcing the shop. Do not turn on `verified_authentic` unless a person has checked the item.
+
+## Architecture notes
+
+- `app/(store)` contains the public shop and its cart provider.
+- `app/admin/(dashboard)` is guarded by `requireAdminPage()`. `/admin/login` is public.
+- `lib/actions/place-order.ts` calls the transactional `place_order` Postgres function with the service role.
+- `place_order` reloads every line, validates cumulative stock, recomputes prices, allocates `BSB-YEAR-NNNN`, and inserts the order and snapshots in one transaction. Stock is unchanged until an admin confirms.
+- `transition_order` enforces the legal status graph and moves stock in the same transaction.
+- `app/(store)/order/[orderNumber]` only renders when the per-order httpOnly cookie is present. The signed cookie is verified in `middleware.ts` and again in the page, so a shared link returns 404.
+- `middleware.ts` gates `/admin` and `/order`. The newer `proxy.ts` file name is not registered by the Turbopack production build in Next 16.4.6, so this repository keeps the supported `middleware.ts` convention until that is fixed upstream.
+- `localStorage` key `bello.cart.v1` stores only product/variant ids and quantities. Names, prices, images, and stock are rehydrated from Postgres through `resolveCart`.
+- The WhatsApp number is always read from `store_settings` at send time.
+- `lib/orders.ts` is a pure message builder with no browser or database imports.
+- `components/store/flex-carousel.tsx` is a client-only, pointer-draggable carousel with snapping, keyboard arrows, focus-on-click, captions, and optional autoplay. `captureWheel` is off so the page keeps vertical scroll.
+- `components/layout/store-bubble-shell.tsx` supplies one shared bubble backdrop; `SoapBubbleButton`, `SoapBubbleIconButton`, `SoapBubbleSearch`, `SoapBubbleToggle`, and `SoapBubbleMenu` are used in the header, shop filters, product detail, checkout, and admin forms.
+
+## Manual QA script
+
+Run this against a real Supabase project at 390px width, then 1440px.
+
+### Shopper
+
+1. Homepage loads. Bands with no products are absent. Hero text is readable over the scrim.
+2. Shop: type a search, choose a condition, sort by price, change page. Refresh: URL params survive and results match.
+3. Open a shoe, choose a size, add to bag. Refresh: the line remains with the database price and stock cap.
+4. Press + past stock: the stepper stops and shows “Only N left”.
+5. Checkout with `0712345678` or an empty address: the form refuses and nothing is sent.
+6. Deny location: the order can still be placed with a typed address and landmark.
+7. Allow location and place another order: coordinates and a Google Maps link appear in the WhatsApp text.
+8. Before WhatsApp opens, confirm the row exists in `orders` and `order_items` with status `pending_confirmation`, and the reference matches `BSB-YYYY-NNNN`.
+9. Go offline before submit: an error appears, WhatsApp does not open, and the cart is not cleared.
+10. Double-click submit: only one order exists for that idempotency key.
+11. Block the WhatsApp popup: the confirmation page still renders with a working button.
+12. Open the same `/order/BSB-...` URL in a second browser without the cookie: 404.
+13. Deactivate a product in admin, reload the shopper cart: the line disappears and the removal toast appears.
+
+### Admin
+
+14. Signed out, visit `/admin/products`: redirect to login. Call an admin server action without a session: it fails.
+15. Create a product with two uploaded photos, a size variant, and “Featured”. It appears on the storefront without a redeploy.
+16. Save an iPhone with a disclosed defect. It appears on the product page. With `verified_authentic` off, no original/genuine claim is shown.
+17. New order appears in the dashboard. Confirming it reduces the right variant stock. Cancelling after confirm restores it. Confirming with insufficient stock fails and leaves the previous status.
+18. Change a product price. The old order snapshot does not change.
+19. Try deleting a category with products: blocked with a product count.
+20. Change the WhatsApp number in settings. The floating button and the next confirmation link use the new number.
+
+### Quality and security
+
+21. No horizontal overflow at 375, 390, 430, 768, 1440 on home, shop, category, product, cart, checkout, and admin orders.
+22. Complete the menu, cart drawer, checkout, and product form with the keyboard only. Escape closes overlays and focus returns.
+23. Enable `prefers-reduced-motion: reduce`: card/hero travel and drawer slide are removed, count still updates.
+24. Browser console is free of errors. Grid images are optimized, not multi-megabyte originals.
+25. `npm run build` succeeds.
+26. With only the anon key, `select` on `orders` and `customers` returns no rows.
+27. `/robots.txt` disallows `/admin`, `/checkout`, `/cart`, and `/order`. `/sitemap.xml` lists only public catalogue routes.
+
+## Known development-only values
+
+- Local neutral SVGs in `public/branding` stand in for photography.
+- Seed products are fictional.
+- `ORDER_IP_SALT` may be any string locally; use a long random value in production.
