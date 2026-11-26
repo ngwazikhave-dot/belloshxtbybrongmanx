@@ -1,5 +1,7 @@
 # BELLO$HXT by Brongman
 
+Repository description: thrift e commerce.
+
 Premium first-grade thrift storefront for Lilongwe, Malawi. Next.js App Router, TypeScript, Tailwind CSS, Supabase Postgres/Auth/Storage, guest checkout, and WhatsApp handoff. Every order is saved in Postgres before WhatsApp opens. Prices, stock, delivery, and totals are calculated on the server.
 
 ## What is in the app
