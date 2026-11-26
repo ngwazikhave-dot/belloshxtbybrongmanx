@@ -1,0 +1,22 @@
+flowchart TD
+  subgraph SHOPPER[Shopper — public storefront]
+    HOME[Home /] --> SHOP[Shop /shop]
+    SHOP --> CAT[Category /category/:slug]
+    CAT --> PRODUCT[Product /product/:slug]
+    SHOP --> PRODUCT
+    PRODUCT --> CART[Bag /cart]
+    CART --> CHECKOUT[Checkout /checkout]
+    CHECKOUT --> ORDER[Private confirmation /order/:orderNumber]
+    HOME -.-> PRIVACY[Privacy /privacy]
+  end
+  subgraph ADMIN[Administration — authenticated]
+    LOGIN[Sign in /admin/login] --> DASH[Dashboard /admin]
+    DASH --> PRODUCTS[Products /admin/products]
+    PRODUCTS --> NEW[New product /admin/products/new]
+    PRODUCTS --> EDIT[Edit product /admin/products/:id]
+    DASH --> ORDERS[Orders /admin/orders]
+    ORDERS --> DETAIL[Order detail /admin/orders/:orderNumber]
+    DASH --> CATEGORIES[Categories /admin/categories]
+    DASH --> SETTINGS[Settings /admin/settings]
+    DASH --> HOMEPAGE[Homepage /admin/homepage]
+  end

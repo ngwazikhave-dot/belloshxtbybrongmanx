@@ -203,6 +203,9 @@ async function getBestSellerIds(): Promise<string[]> {
 export type HomeData = {
   settings: StoreSettings;
   categories: (StoreCategory & { count: number })[];
+  productCount: number;
+  featured: StoreProduct[];
+  nextProduct: StoreProduct | null;
   newArrivals: StoreProduct[];
   bestSellers: StoreProduct[];
   iphones: StoreProduct[];
@@ -234,10 +237,16 @@ export async function getHomeData(): Promise<HomeData> {
     .sort((a, b) => Number(b.is_best_seller) - Number(a.is_best_seller));
 
   const clothing = products.filter((product) => product.category?.slug === "clothing");
+  const featured = products.filter((product) => product.featured).slice(0, 2);
+  const featuredIds = new Set(featured.map((product) => product.id));
+  const nextProduct = products.find((product) => !featuredIds.has(product.id)) ?? products[0] ?? null;
 
   return {
     settings,
     categories: categories.map((category) => ({ ...category, count: countFor(category.slug) })),
+    productCount: products.length,
+    featured,
+    nextProduct,
     newArrivals: products.filter((product) => product.is_new_arrival).slice(0, 8),
     bestSellers,
     iphones: products.filter((product) => product.category?.slug === "iphones" && product.featured).slice(0, 8),

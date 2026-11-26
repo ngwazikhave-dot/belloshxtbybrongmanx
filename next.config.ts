@@ -11,6 +11,7 @@ const supabaseHost = (() => {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  allowedDevOrigins: ["3000-iyi9ed955efn2tq25ierl-b1f3741c.us3.manus.computer"],
   experimental: {
     serverActions: {
       bodySizeLimit: "6mb",

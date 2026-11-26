@@ -1,6 +1,6 @@
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
-import { StoreFooter, StoreHeader, WhatsAppFab } from "@/components/layout/store-chrome";
+import { StoreChrome } from "@/components/layout/store-chrome";
 import { StoreBubbleShell } from "@/components/layout/store-bubble-shell";
 import { getActiveCategories, getStoreSettings } from "@/lib/storefront";
 import { connection } from "next/server";
@@ -17,11 +17,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
           Skip to content
         </a>
-        <StoreHeader categories={categories} settings={settings} />
-        <main id="main">{children}</main>
-        <StoreFooter settings={settings} />
+        <StoreChrome categories={categories} settings={settings}>
+          <main id="main">{children}</main>
+        </StoreChrome>
         <CartDrawer settings={settings} />
-        <WhatsAppFab settings={settings} />
       </StoreBubbleShell>
     </CartProvider>
   );

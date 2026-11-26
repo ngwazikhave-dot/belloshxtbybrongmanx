@@ -4,54 +4,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
 import { SoapBubbleIconButton } from "@/components/soap-bubble";
+import { StoreMenu } from "@/components/layout/store-menu";
 import type { StoreCategory, StoreSettings } from "@/lib/storefront";
 
 export function StoreHeader({ categories, settings }: { categories: StoreCategory[]; settings: StoreSettings }) {
   const { count, openDrawer } = useCart();
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const lastFocus = useRef<HTMLElement | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
   useEffect(() => setMenuOpen(false), [pathname]);
-
-  useEffect(() => {
-    if (!menuOpen) {
-      (menuButtonRef.current ?? lastFocus.current)?.focus();
-      return;
-    }
-    lastFocus.current = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        return;
-      }
-      if (event.key !== "Tab" || !menuRef.current) return;
-      const focusable = menuRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
 
   return (
     <>
@@ -104,46 +71,29 @@ export function StoreHeader({ categories, settings }: { categories: StoreCategor
           </div>
         </div>
       </header>
+      <StoreMenu open={menuOpen} onClose={() => setMenuOpen(false)} categories={categories} settings={settings} />
+    </>
+  );
+}
 
-      <AnimatePresence onExitComplete={() => (menuButtonRef.current ?? lastFocus.current)?.focus()}>
-        {menuOpen ? (
-          <motion.div className="fixed inset-0 z-50 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <motion.div
-              ref={menuRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Menu"
-              className="flex h-full flex-col bg-card"
-              initial={{ opacity: 0, y: reduce ? 0 : -16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : -16 }}
-              transition={{ duration: reduce ? 0 : 0.25 }}
-            >
-              <div className="flex items-center justify-between border-b border-sand px-4 py-3">
-                <span className="font-display text-xl">Menu</span>
-                <button ref={closeRef} onClick={() => setMenuOpen(false)} className="grid h-11 w-11 place-items-center rounded-full border border-sand" aria-label="Close menu">
-                  <X size={18} />
-                </button>
-              </div>
-              <nav className="flex flex-col gap-1 px-4 py-6 text-2xl font-display" aria-label="Mobile navigation">
-                <Link href="/shop" className="py-2">Shop all</Link>
-                {categories.map((category) => (
-                  <Link key={category.slug} href={`/category/${category.slug}`} className="py-2">
-                    {category.name}
-                  </Link>
-                ))}
-              </nav>
-              <div className="mt-auto space-y-3 border-t border-sand px-4 py-5 text-sm">
-                <a href={`https://wa.me/${settings.whatsapp_e164.replace(/\D/g, "")}`} className="block underline underline-offset-4">
-                  WhatsApp the shop
-                </a>
-                <Link href="/privacy" className="block text-stone underline underline-offset-4">Privacy</Link>
-                <p className="text-stone">Lilongwe · Malawi</p>
-              </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+export function StoreChrome({
+  categories,
+  settings,
+  children,
+}: {
+  categories: StoreCategory[];
+  settings: StoreSettings;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const bare = pathname === "/" || pathname.startsWith("/product/");
+
+  return (
+    <>
+      {!bare ? <StoreHeader categories={categories} settings={settings} /> : null}
+      {children}
+      {!bare ? <WhatsAppFab settings={settings} /> : null}
+      <StoreFooter settings={settings} />
     </>
   );
 }

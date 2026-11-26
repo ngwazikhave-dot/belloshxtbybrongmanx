@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getHomeData } from "@/lib/storefront";
 import { ProductGrid } from "@/components/products/store-product-card";
 import { Reveal } from "@/components/ui/reveal";
-import { HeroSlides } from "@/components/store/hero-slides";
-import { BubbleLink } from "@/components/ui/bubble-link";
-import { darkMaterial } from "@/lib/soap-bubble-theme";
+import { LandingStage } from "@/components/store/landing-stage";
 
 export const metadata: Metadata = {
   title: "BELLO$HXT by Brongman",
@@ -38,27 +37,23 @@ function Band({
   );
 }
 
-export default async function HomePage() {
-  const { settings, categories, newArrivals, bestSellers, iphones, shoes, clothing, slides } = await getHomeData();
-  const banner = settings.banner_image_url && settings.banner_title ? settings : null;
+async function HomePageContent() {
+  const { settings, categories, productCount, featured, nextProduct, newArrivals, bestSellers, slides } = await getHomeData();
+  const background = slides[0]?.image_url ?? "/branding/landing-dusk.webp";
+  const backgroundAlt = slides[0]?.alt || "Dusk over open ground";
 
   return (
     <>
-      <section className="overflow-hidden bg-charcoal text-paper">
-        <div className="mx-auto max-w-7xl px-4 pb-9 pt-12 sm:px-6 sm:pb-12 sm:pt-16 lg:px-8">
-          <p className="text-xs font-semibold tracking-[.2em] text-sand">BY BRONGMAN</p>
-          <p className="mt-3 text-xs font-semibold tracking-[.2em] text-paper/60">{settings.tagline.toUpperCase()}</p>
-          <h1 className="mt-4 max-w-4xl font-display text-[clamp(2.4rem,10.5vw,4.8rem)] leading-[.94] tracking-tight">GOOD FINDS. GREAT STYLE. BETTER PRICES.</h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-paper/85">{settings.store_description}</p>
-          <div className="mt-7 flex flex-wrap items-center gap-5">
-            <BubbleLink href="/shop" className="min-h-12 px-6 text-sm font-semibold" material={darkMaterial}>Shop Now</BubbleLink>
-            <Link className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4" href="/category/iphones">iPhones</Link>
-          </div>
-        </div>
-        <HeroSlides slides={slides} />
-      </section>
+      <LandingStage
+        settings={settings}
+        categories={categories}
+        featured={featured}
+        nextProduct={nextProduct}
+        backgroundUrl={background}
+        backgroundAlt={backgroundAlt}
+      />
 
-      {categories.length ? (
+      {productCount > 0 && categories.length ? (
         <Band eyebrow="SHOP BY FLOOR" title="The edit, by category." href="/shop">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {categories.map((category, index) => (
@@ -77,58 +72,39 @@ export default async function HomePage() {
       ) : null}
 
       {settings.show_new_arrivals && newArrivals.length ? (
-        <Band eyebrow="JUST IN" title="New arrivals." href="/shop?sort=newest"><ProductGrid products={newArrivals} /></Band>
+        <Band eyebrow="JUST IN" title="New arrivals." href="/shop?sort=newest">
+          <ProductGrid products={newArrivals} />
+        </Band>
       ) : null}
 
       {settings.show_best_sellers && bestSellers.length ? (
-        <Band eyebrow="MOST WANTED" title="Best sellers." href="/shop?sort=popularity"><ProductGrid products={bestSellers} /></Band>
-      ) : null}
-
-      {settings.show_iphones && iphones.length ? (
-        <Band eyebrow="PRE-OWNED TECH" title="Featured iPhones." href="/category/iphones"><ProductGrid products={iphones} /></Band>
-      ) : null}
-
-      {settings.show_shoes && shoes.length ? (
-        <Band eyebrow="ON THE FLOOR" title="Shoes." href="/category/shoes"><ProductGrid products={shoes} /></Band>
-      ) : null}
-
-      {settings.show_clothing && clothing.length ? (
-        <Band eyebrow="WARDROBE" title="Clothing." href="/category/clothing"><ProductGrid products={clothing} /></Band>
-      ) : null}
-
-      {banner ? (
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="relative min-h-[320px] overflow-hidden rounded-[24px] bg-charcoal text-paper">
-            <Image src={banner.banner_image_url!} alt={banner.banner_title ?? "Shop promotion"} fill sizes="(min-width: 1280px) 1152px, 100vw" className="object-cover opacity-70" />
-            <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/40 to-transparent" />
-            <div className="relative flex min-h-[320px] max-w-xl flex-col justify-end p-7 sm:p-10">
-              {banner.banner_eyebrow ? <p className="text-xs font-semibold tracking-[.18em] text-sand">{banner.banner_eyebrow}</p> : null}
-              <h2 className="mt-2 font-display text-4xl">{banner.banner_title}</h2>
-              {banner.banner_href ? (
-                <Link href={banner.banner_href} className="mt-5 w-fit rounded-full bg-paper px-5 py-3 text-sm font-semibold text-ink">
-                  {banner.banner_cta_label || "See the edit"}
-                </Link>
-              ) : null}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-5 rounded-[24px] bg-sand p-7 md:grid-cols-4">
-          <p><strong className="block font-display text-xl">Selected pieces</strong><span className="text-sm text-stone">First-grade finds, chosen carefully.</span></p>
-          <p><strong className="block font-display text-xl">Plain condition notes</strong><span className="text-sm text-stone">What we see is what we say.</span></p>
-          <p><strong className="block font-display text-xl">Order by WhatsApp</strong><span className="text-sm text-stone">Saved before your message opens.</span></p>
-          <p><strong className="block font-display text-xl">Across Malawi</strong><span className="text-sm text-stone">Delivery arranged with the shop.</span></p>
-        </div>
-      </section>
-
-      {!categories.length && !bestSellers.length ? (
-        <section className="mx-auto max-w-3xl px-4 pb-8 text-center sm:px-6">
-          <p className="font-display text-4xl">The floor is being stocked.</p>
-          <p className="mt-3 text-stone">New finds appear here as soon as the shop adds them, with honest condition notes on every piece.</p>
-        </section>
+        <Band eyebrow="MOST WANTED" title="Best sellers." href="/shop?sort=popularity">
+          <ProductGrid products={bestSellers} />
+        </Band>
       ) : null}
     </>
+  );
+}
+
+function HomePageFallback() {
+  return (
+    <main className="relative flex min-h-[82svh] items-end overflow-hidden bg-ink px-6 pb-16 pt-28 text-paper sm:px-10 lg:px-16">
+      <Image src="/branding/landing-dusk.webp" alt="" fill priority sizes="100vw" className="object-cover opacity-60" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-ink/20" />
+      <div className="relative z-10 max-w-3xl">
+        <p className="text-xs font-semibold tracking-[.24em] text-brass">BELLO$HXT BY BRONGMAN · LILONGWE</p>
+        <h1 className="mt-4 font-display text-5xl leading-[.98] tracking-tight sm:text-7xl">First grade.<br />Best finds.</h1>
+        <p className="mt-5 max-w-lg text-paper/80">Carefully selected thrift fashion, shoes and pre-owned iPhones.</p>
+        <Link href="/shop" className="mt-8 inline-flex rounded-full bg-paper px-6 py-3 text-sm font-semibold text-ink">Explore the shop</Link>
+      </div>
+    </main>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<HomePageFallback />}>
+      <HomePageContent />
+    </Suspense>
   );
 }

@@ -65,6 +65,7 @@ export function ProductFilters({ sizes, categories = [], lockedCategory, resultC
           <label className="text-xs font-medium text-stone">
             Search
             <SoapBubbleSearch
+              id="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Name or description"

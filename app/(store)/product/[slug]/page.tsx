@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ProductDetail } from "@/components/products/product-detail";
+import { ProductHeader } from "@/components/products/product-header";
 import { ProductGrid } from "@/components/products/store-product-card";
-import { getProductBySlug, getRelatedProducts, productPrimaryImage, productStock } from "@/lib/storefront";
+import { getActiveCategories, getProductBySlug, getRelatedProducts, getStoreSettings, productPrimaryImage, productStock } from "@/lib/storefront";
 import { formatMWK } from "@/lib/money";
 
 type Params = Promise<{ slug: string }>;
@@ -31,7 +32,11 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
-  const related = product.category ? await getRelatedProducts(product.category.slug, product.id) : [];
+  const [related, settings, categories] = await Promise.all([
+    product.category ? getRelatedProducts(product.category.slug, product.id) : Promise.resolve([]),
+    getStoreSettings(),
+    getActiveCategories(),
+  ]);
   const image = productPrimaryImage(product);
   const stock = productStock(product);
 
@@ -53,9 +58,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <ProductHeader categories={categories} settings={settings} />
       <ProductDetail product={product} />
       {related.length >= 2 ? (
-        <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+        <section className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-8">
           <h2 className="font-display text-3xl">You may also like.</h2>
           <p className="mt-2 text-sm text-stone">More from {product.category?.name ?? "the floor"}. Prices from {formatMWK(Math.min(...related.map((item) => item.price)))}.</p>
           <div className="mt-6"><ProductGrid products={related} /></div>
