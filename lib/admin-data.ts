@@ -95,27 +95,39 @@ export async function adminGetProduct(id: string): Promise<AdminProductRow | nul
 export async function adminListOrders(filters: { q?: string; status?: string; from?: string; to?: string }) {
   const client = tryAdminClient();
   if (!client) return [];
-  let query = client
-    .from("orders")
-    .select("id,order_number,status,subtotal,delivery_fee,total,city,created_at,customer:customers(id,full_name,phone_e164,phone_local),order_items(quantity)")
-    .order("created_at", { ascending: false })
-    .limit(300);
-  if (filters.status) query = query.eq("status", filters.status);
-  if (filters.from) query = query.gte("created_at", `${filters.from}T00:00:00+02:00`);
-  if (filters.to) query = query.lte("created_at", `${filters.to}T23:59:59+02:00`);
-  const { data } = await query;
-  let rows = (data ?? []) as unknown as AdminOrderRow[];
-  if (filters.q) {
-    const q = filters.q.toLowerCase();
-    rows = rows.filter(
-      (order) =>
-        order.order_number.toLowerCase().includes(q) ||
-        order.customer?.full_name.toLowerCase().includes(q) ||
-        order.customer?.phone_e164.includes(q) ||
-        order.customer?.phone_local.includes(q),
+  const search = (filters.q ?? "").trim().toLowerCase();
+  const pageSize = search ? 1000 : 300;
+  const matches: AdminOrderRow[] = [];
+  let offset = 0;
+
+  while (true) {
+    let query = client
+      .from("orders")
+      .select("id,order_number,status,subtotal,delivery_fee,total,city,created_at,customer:customers(id,full_name,phone_e164,phone_local),order_items(quantity)")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true });
+    if (filters.status) query = query.eq("status", filters.status);
+    if (filters.from) query = query.gte("created_at", `${filters.from}T00:00:00+02:00`);
+    if (filters.to) query = query.lte("created_at", `${filters.to}T23:59:59+02:00`);
+
+    const { data, error } = await query.range(offset, offset + pageSize - 1);
+    if (error) return [];
+    const page = (data ?? []) as unknown as AdminOrderRow[];
+    if (!search) return page.slice(0, 300);
+
+    matches.push(
+      ...page.filter(
+        (order) =>
+          order.order_number.toLowerCase().includes(search) ||
+          order.customer?.full_name.toLowerCase().includes(search) ||
+          order.customer?.phone_e164.includes(search) ||
+          order.customer?.phone_local.includes(search),
+      ),
     );
+    if (matches.length >= 300) return matches.slice(0, 300);
+    if (page.length < pageSize) return matches;
+    offset += pageSize;
   }
-  return rows;
 }
 
 export async function adminGetOrder(orderNumber: string) {

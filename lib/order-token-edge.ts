@@ -1,7 +1,9 @@
+import { orderCookieSecret } from "@/lib/order-token-secret";
+
 const encoder = new TextEncoder();
 
 function secret() {
-  return process.env.ORDER_COOKIE_SECRET || process.env.ORDER_IP_SALT || "bello-dev-secret";
+  return orderCookieSecret();
 }
 
 function toHex(buffer: ArrayBuffer) {
@@ -26,7 +28,12 @@ export function orderCookieNameEdge(orderNumber: string) {
 /** Edge-safe mirror of orderCookieToken() for the proxy layer. */
 export async function verifyOrderCookieEdge(orderNumber: string, token: string | undefined) {
   if (!token) return false;
-  const expected = await hmac(orderNumber);
+  let expected: string;
+  try {
+    expected = await hmac(orderNumber);
+  } catch {
+    return false;
+  }
   if (token.length !== expected.length) return false;
   let mismatch = 0;
   for (let index = 0; index < token.length; index += 1) {

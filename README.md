@@ -32,8 +32,9 @@ Or paste these files into the SQL editor in this order:
 4. `supabase/migrations/20261123130000_admin_save_product.sql`
 5. `supabase/migrations/20261124120000_harden_function_grants.sql`
 6. `supabase/migrations/20261124130000_homepage_slides.sql`
+7. `supabase/migrations/20261124150000_fix_place_order_ambiguity.sql`
 
-For a one-paste setup, use `supabase/setup.sql`. It combines all six migrations in the same order.
+For a one-paste setup, use `supabase/setup.sql`. It combines all seven migrations in the same order, including the checkout fix.
 
 Then run `supabase/seed.sql` in development only. It adds four categories, ten sample products, variants for clothing and shoes, two iPhones with honest condition notes, and a quote-mode delivery setting. All seed products have `verified_authentic = false`.
 
@@ -70,12 +71,14 @@ Only users with an active `admin_profiles` row can open `/admin` or run admin ac
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
-ORDER_IP_SALT=<random-long-string>
-ORDER_COOKIE_SECRET=<another-random-long-string>
+ORDER_IP_SALT=<unique-random-value-at-least-32-characters>
+ORDER_COOKIE_SECRET=<different-random-value-at-least-32-characters>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
 Copy `.env.example` to `.env.local` and fill in the values. Never commit real keys. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be prefixed with `NEXT_PUBLIC_`.
+
+In production, set both `ORDER_COOKIE_SECRET` and `ORDER_IP_SALT` to separate, randomly generated values of at least 32 characters. For example, run `openssl rand -base64 48` twice and use one result for each variable. Checkout fails closed if either secret is missing or too short, and private order confirmation fails closed if `ORDER_COOKIE_SECRET` is missing or too short; development fallbacks are never used in production.
 
 In Supabase Authentication → URL Configuration, set the site URL for the current deployment and add the exact callback URLs to the Redirect URLs allow list: `http://localhost:3000/admin/auth/callback` for local development and `https://<your-production-domain>/admin/auth/callback` for production. Recovery links use the configured `NEXT_PUBLIC_SITE_URL`; configure the project's email provider/templates so admin users can receive them.
 
@@ -88,7 +91,7 @@ npm run build
 npm test
 ```
 
-`npm test` compiles the pure WhatsApp builder and admin-auth validation helpers, then tests the WhatsApp message/URL cases plus recovery-email and new-password validation.
+`npm test` compiles the pure WhatsApp builder, admin-auth validation helpers, and order-secret resolver, then tests WhatsApp message/URL cases, recovery-email and new-password validation, and production secret requirements.
 
 ## 8. Deploy on Vercel
 
@@ -136,26 +139,28 @@ Run this against a real Supabase project at 390px width, then 1440px.
 ### Admin
 
 14. Signed out, visit `/admin/products`: redirect to login. Call an admin server action without a session: it fails.
-15. Request recovery for an admin email and for an unknown email: both show the same confirmation. Open the email link in the same browser, set a matching password of at least 8 characters, then sign in with the new password. An expired or invalid link returns to login with an error.
-16. Create a product with two uploaded photos, a size variant, and “Featured”. It appears on the storefront without a redeploy.
-17. Save an iPhone with a disclosed defect. It appears on the product page. With `verified_authentic` off, no original/genuine claim is shown.
-18. New order appears in the dashboard. Confirming it reduces the right variant stock. Cancelling after confirm restores it. Confirming with insufficient stock fails and leaves the previous status.
-19. Change a product price. The old order snapshot does not change.
-20. Try deleting a category with products: blocked with a product count.
-21. Change the WhatsApp number in settings. The floating button and the next confirmation link use the new number.
+15. Request recovery for an admin email and for an unknown email: both show the same confirmation. Open the email link in the same browser, set a matching password of at least 8 characters, then sign in with the new password. An expired or invalid link returns to login with an error. A non-admin or inactive account must not reach the reset form or change its password.
+16. Enable/disable each homepage band and save a promo image/title/CTA in admin settings; verify each change appears or disappears on the storefront as expected.
+17. Create a product with two uploaded photos, a size variant, and “Featured”. It appears on the storefront without a redeploy.
+18. Save an iPhone with a disclosed defect. It appears on the product page. With `verified_authentic` off, no original/genuine claim is shown.
+19. New order appears in the dashboard. Confirming it reduces the right variant stock. Cancelling after confirm restores it. Confirming with insufficient stock fails and leaves the previous status.
+20. With at least 301 test orders, search for an older order by reference and by its customer's name/phone. The older matches remain discoverable.
+21. Change a product price. The old order snapshot does not change.
+22. Try deleting a category with products: blocked with a product count.
+23. Change the WhatsApp number in settings. The floating button and the next confirmation link use the new number.
 
 ### Quality and security
 
-22. No horizontal overflow at 375, 390, 430, 768, 1440 on home, shop, category, product, cart, checkout, and admin orders.
-23. Complete the menu, cart drawer, checkout, and product form with the keyboard only. Escape closes overlays and focus returns.
-24. Enable `prefers-reduced-motion: reduce`: card/hero travel and drawer slide are removed, count still updates.
-25. Browser console is free of errors. Grid images are optimized, not multi-megabyte originals.
-26. `npm run build` succeeds.
-27. With only the anon key, `select` on `orders` and `customers` returns no rows.
-28. `/robots.txt` disallows `/admin`, `/checkout`, `/cart`, and `/order`. `/sitemap.xml` lists only public catalogue routes.
+24. No horizontal overflow at 375, 390, 430, 768, 1440 on home, shop, category, product, cart, checkout, and admin orders.
+25. Complete the menu, cart drawer, checkout, and product form with the keyboard only. Escape closes overlays and focus returns.
+26. Enable `prefers-reduced-motion: reduce`: card/hero travel and drawer slide are removed, count still updates.
+27. Browser console is free of errors. Grid images are optimized, not multi-megabyte originals.
+28. `npm run build` succeeds.
+29. With only the anon key, `select` on `orders` and `customers` returns no rows.
+30. `/robots.txt` disallows `/admin`, `/checkout`, `/cart`, and `/order`. `/sitemap.xml` lists only public catalogue routes.
 
 ## Known development-only values
 
 - Local neutral SVGs in `public/branding` stand in for photography.
 - Seed products are fictional.
-- `ORDER_IP_SALT` may be any string locally; use a long random value in production.
+- Local development uses non-production fallback values for order signing and IP hashing. Production must use separate, unique random secrets of at least 32 characters for both `ORDER_COOKIE_SECRET` and `ORDER_IP_SALT`.

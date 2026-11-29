@@ -8,7 +8,7 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "types": []
+    "types": ["node"]
   },
-  "include": ["lib/orders.ts", "lib/money.ts", "lib/validations/admin-auth.ts"]
+  "include": ["lib/orders.ts", "lib/money.ts", "lib/validations/admin-auth.ts", "lib/order-token-secret.ts"]
 }

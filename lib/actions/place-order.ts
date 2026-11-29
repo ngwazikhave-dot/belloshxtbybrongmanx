@@ -6,17 +6,24 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { normalizeMalawiPhone } from "@/lib/phone";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validations/checkout";
 import { orderCookieName, orderCookieToken } from "@/lib/order-token";
+import { orderCookieSecret, orderIpSalt } from "@/lib/order-token-secret";
 
 export async function placeOrder(input: CheckoutInput) {
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "We couldn’t save that. Nothing was sent. Try again." };
+  try {
+    orderCookieSecret();
+    orderIpSalt();
+  } catch {
+    return { ok: false as const, error: "Ordering is temporarily unavailable. Please contact the store." };
+  }
   let phone;
   let alternativePhone: ReturnType<typeof normalizeMalawiPhone> | null = null;
   try { phone = normalizeMalawiPhone(parsed.data.phone); if (parsed.data.alternativePhone) alternativePhone = normalizeMalawiPhone(parsed.data.alternativePhone); }
   catch { return { ok: false as const, error: "Enter a Malawi mobile number" }; }
   const headerList = await headers();
   const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const ipHash = createHash("sha256").update(`${process.env.ORDER_IP_SALT ?? "bello"}:${ip}`).digest("hex");
+  const ipHash = createHash("sha256").update(`${orderIpSalt()}:${ip}`).digest("hex");
   const gpsUrl = parsed.data.latitude !== undefined && parsed.data.longitude !== undefined ? `https://www.google.com/maps?q=${parsed.data.latitude.toFixed(6)},${parsed.data.longitude.toFixed(6)}` : null;
   try {
     const client = createSupabaseAdminClient();

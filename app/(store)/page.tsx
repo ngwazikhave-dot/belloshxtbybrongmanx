@@ -37,13 +37,47 @@ function Band({
   );
 }
 
+function safeBannerHref(value: string | null) {
+  if (!value) return null;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function PromoBanner({ settings }: { settings: Awaited<ReturnType<typeof getHomeData>>["settings"] }) {
+  if (!settings.banner_image_url || !settings.banner_title) return null;
+  const href = safeBannerHref(settings.banner_href);
+  const content = (
+    <div className="relative mx-auto min-h-48 max-w-7xl overflow-hidden rounded-[22px] bg-charcoal px-6 py-8 text-paper sm:min-h-64 sm:px-10 sm:py-10">
+      <Image src={settings.banner_image_url} alt="" fill sizes="(min-width: 1280px) 1216px, calc(100vw - 32px)" className="object-cover" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/45 to-ink/10" />
+      <div className="relative z-10 max-w-xl">
+        {settings.banner_eyebrow ? <p className="text-xs font-semibold uppercase tracking-[.2em] text-brass">{settings.banner_eyebrow}</p> : null}
+        <h2 className="mt-2 font-display text-3xl sm:text-5xl">{settings.banner_title}</h2>
+        {href && settings.banner_cta_label ? <span className="mt-5 inline-flex min-h-11 items-center rounded-full bg-paper px-5 text-sm font-semibold text-ink">{settings.banner_cta_label}</span> : null}
+      </div>
+    </div>
+  );
+
+  return (
+    <section className="px-4 pt-4 sm:px-6 lg:px-8" aria-label="Store promotion">
+      {href ? <Link href={href} className="block">{content}</Link> : content}
+    </section>
+  );
+}
+
 async function HomePageContent() {
-  const { settings, categories, productCount, featured, nextProduct, newArrivals, bestSellers, slides } = await getHomeData();
+  const { settings, categories, productCount, featured, nextProduct, newArrivals, bestSellers, iphones, shoes, clothing, slides } = await getHomeData();
   const background = slides[0]?.image_url ?? "/branding/landing-dusk.webp";
   const backgroundAlt = slides[0]?.alt || "Dusk over open ground";
 
   return (
     <>
+      <PromoBanner settings={settings} />
       <LandingStage
         settings={settings}
         categories={categories}
@@ -74,6 +108,24 @@ async function HomePageContent() {
       {settings.show_new_arrivals && newArrivals.length ? (
         <Band eyebrow="JUST IN" title="New arrivals." href="/shop?sort=newest">
           <ProductGrid products={newArrivals} />
+        </Band>
+      ) : null}
+
+      {settings.show_iphones && iphones.length ? (
+        <Band eyebrow="THE PHONE EDIT" title="Featured iPhones." href="/category/iphones">
+          <ProductGrid products={iphones} />
+        </Band>
+      ) : null}
+
+      {settings.show_shoes && shoes.length ? (
+        <Band eyebrow="STEP OUT" title="Shoes." href="/category/shoes">
+          <ProductGrid products={shoes} />
+        </Band>
+      ) : null}
+
+      {settings.show_clothing && clothing.length ? (
+        <Band eyebrow="THE WARDROBE" title="Clothing." href="/category/clothing">
+          <ProductGrid products={clothing} />
         </Band>
       ) : null}
 
