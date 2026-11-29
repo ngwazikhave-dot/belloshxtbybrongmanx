@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["lib/orders.ts", "lib/money.ts"]
+  "include": ["lib/orders.ts", "lib/money.ts", "lib/validations/admin-auth.ts"]
 }

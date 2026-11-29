@@ -7,7 +7,7 @@ Premium first-grade thrift storefront for Lilongwe, Malawi. Next.js App Router, 
 ## What is in the app
 
 - Storefront: home, shop with shareable filters, categories, product detail, cart drawer and page, guest checkout, private confirmation, privacy.
-- Admin: email/password sign in, dashboard, product CRUD with image uploads and variants, order operations with stock effects, categories, store settings, banner, homepage toggles, homepage slides.
+- Admin: email/password sign in and password recovery, dashboard, product CRUD with image uploads and variants, order operations with stock effects, categories, store settings, banner, homepage toggles, homepage slides.
 - Interface: soap-bubble glass controls from `components/soap-bubble` wrap storefront and admin actions, with a shared light material in `lib/soap-bubble-theme.ts`. The homepage hero uses `FlexCarousel` for two or more active slides and a still image for one.
 - Security: RLS on every table, service-role only on the server, admin checks in the layout and in every mutation, httpOnly per-order confirmation cookie, rate limits stored in Postgres.
 
@@ -62,7 +62,7 @@ insert into public.admin_profiles (auth_user_id, full_name, role, is_active)
 values ('<auth-user-uuid>', 'Your Name', 'owner', true);
 ```
 
-Only users with an active `admin_profiles` row can open `/admin` or run admin actions.
+Only users with an active `admin_profiles` row can open `/admin` or run admin actions. Admins can request a recovery email at `/admin/forgot-password`; the emailed link returns through `/admin/auth/callback` before opening the protected `/admin/reset-password` form. Public sign-up remains disabled.
 
 ## 6. Fill `.env.local`
 
@@ -75,7 +75,9 @@ ORDER_COOKIE_SECRET=<another-random-long-string>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-`.env.example` lists the same keys. Never commit real keys. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be prefixed with `NEXT_PUBLIC_`.
+Copy `.env.example` to `.env.local` and fill in the values. Never commit real keys. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never be prefixed with `NEXT_PUBLIC_`.
+
+In Supabase Authentication → URL Configuration, set the site URL for the current deployment and add the exact callback URLs to the Redirect URLs allow list: `http://localhost:3000/admin/auth/callback` for local development and `https://<your-production-domain>/admin/auth/callback` for production. Recovery links use the configured `NEXT_PUBLIC_SITE_URL`; configure the project's email provider/templates so admin users can receive them.
 
 ## 7. Run locally
 
@@ -86,11 +88,11 @@ npm run build
 npm test
 ```
 
-`npm test` compiles the pure WhatsApp message builder and runs the Node test suite: full message, omitted optional blocks, long-message shortening, and URL encoding.
+`npm test` compiles the pure WhatsApp builder and admin-auth validation helpers, then tests the WhatsApp message/URL cases plus recovery-email and new-password validation.
 
 ## 8. Deploy on Vercel
 
-Import the repository, add the same environment variables, and set `NEXT_PUBLIC_SITE_URL` to the production origin (for example `https://belloshit.example`). Add the production origin to Supabase Auth → URL configuration if you use email links.
+Import the repository, add the same environment variables, and set `NEXT_PUBLIC_SITE_URL` to the production origin (for example `https://belloshit.example`). Add both that origin and the exact `/admin/auth/callback` URL to Supabase Auth → URL configuration so recovery links return to the deployed app.
 
 ## 9. Replace seed products
 
@@ -99,7 +101,7 @@ Delete or deactivate seed products and upload real photographs with honest condi
 ## Architecture notes
 
 - `app/(store)` contains the public shop and its cart provider.
-- `app/admin/(dashboard)` is guarded by `requireAdminPage()`. `/admin/login` is public.
+- `app/admin/(dashboard)` is guarded by `requireAdminPage()`. `/admin/login` and `/admin/forgot-password` are public; `/admin/auth/callback` exchanges Supabase's one-time recovery code and only permits an active admin through to `/admin/reset-password`.
 - `lib/actions/place-order.ts` calls the transactional `place_order` Postgres function with the service role.
 - `place_order` reloads every line, validates cumulative stock, recomputes prices, allocates `BSB-YEAR-NNNN`, and inserts the order and snapshots in one transaction. Stock is unchanged until an admin confirms.
 - `transition_order` enforces the legal status graph and moves stock in the same transaction.
@@ -134,22 +136,23 @@ Run this against a real Supabase project at 390px width, then 1440px.
 ### Admin
 
 14. Signed out, visit `/admin/products`: redirect to login. Call an admin server action without a session: it fails.
-15. Create a product with two uploaded photos, a size variant, and “Featured”. It appears on the storefront without a redeploy.
-16. Save an iPhone with a disclosed defect. It appears on the product page. With `verified_authentic` off, no original/genuine claim is shown.
-17. New order appears in the dashboard. Confirming it reduces the right variant stock. Cancelling after confirm restores it. Confirming with insufficient stock fails and leaves the previous status.
-18. Change a product price. The old order snapshot does not change.
-19. Try deleting a category with products: blocked with a product count.
-20. Change the WhatsApp number in settings. The floating button and the next confirmation link use the new number.
+15. Request recovery for an admin email and for an unknown email: both show the same confirmation. Open the email link in the same browser, set a matching password of at least 8 characters, then sign in with the new password. An expired or invalid link returns to login with an error.
+16. Create a product with two uploaded photos, a size variant, and “Featured”. It appears on the storefront without a redeploy.
+17. Save an iPhone with a disclosed defect. It appears on the product page. With `verified_authentic` off, no original/genuine claim is shown.
+18. New order appears in the dashboard. Confirming it reduces the right variant stock. Cancelling after confirm restores it. Confirming with insufficient stock fails and leaves the previous status.
+19. Change a product price. The old order snapshot does not change.
+20. Try deleting a category with products: blocked with a product count.
+21. Change the WhatsApp number in settings. The floating button and the next confirmation link use the new number.
 
 ### Quality and security
 
-21. No horizontal overflow at 375, 390, 430, 768, 1440 on home, shop, category, product, cart, checkout, and admin orders.
-22. Complete the menu, cart drawer, checkout, and product form with the keyboard only. Escape closes overlays and focus returns.
-23. Enable `prefers-reduced-motion: reduce`: card/hero travel and drawer slide are removed, count still updates.
-24. Browser console is free of errors. Grid images are optimized, not multi-megabyte originals.
-25. `npm run build` succeeds.
-26. With only the anon key, `select` on `orders` and `customers` returns no rows.
-27. `/robots.txt` disallows `/admin`, `/checkout`, `/cart`, and `/order`. `/sitemap.xml` lists only public catalogue routes.
+22. No horizontal overflow at 375, 390, 430, 768, 1440 on home, shop, category, product, cart, checkout, and admin orders.
+23. Complete the menu, cart drawer, checkout, and product form with the keyboard only. Escape closes overlays and focus returns.
+24. Enable `prefers-reduced-motion: reduce`: card/hero travel and drawer slide are removed, count still updates.
+25. Browser console is free of errors. Grid images are optimized, not multi-megabyte originals.
+26. `npm run build` succeeds.
+27. With only the anon key, `select` on `orders` and `customers` returns no rows.
+28. `/robots.txt` disallows `/admin`, `/checkout`, `/cart`, and `/order`. `/sitemap.xml` lists only public catalogue routes.
 
 ## Known development-only values
 

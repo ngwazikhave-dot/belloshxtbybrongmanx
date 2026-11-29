@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test tests/whatsapp.test.cjs"
+    "test": "node node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test tests/*.test.cjs tests/*.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",

@@ -8,7 +8,8 @@ The storefront preview is live at the forwarded development URL shared in the ta
 
 - **Public shop:** home, catalogue, category and product pages, URL-backed shop filters, persistent cart, guest checkout, private order confirmation, and privacy information.
 - **Order path:** server-side price/stock validation, transactional order persistence, status changes that apply stock effects, and WhatsApp handoff after save.
-- **Admin:** login, dashboard, product CRUD, order operations, categories, store settings, and homepage-slide management.
+- **Admin:** login and password recovery, dashboard, product CRUD, order operations, categories, store settings, and homepage-slide management.
+- **Setup:** committed `.env.example` template for the variables already listed in the README.
 - **Security design:** Supabase/Postgres/Auth/Storage; server-only service-role usage; row-level security; admin checks at page and mutation boundaries; per-order signed httpOnly confirmation cookie.
 
 ## Navigation map
@@ -17,7 +18,7 @@ See [navigation-map.png](./navigation-map.png) or edit [navigation-map.mmd](./na
 
 Shopper flow: `/` → `/shop` → `/category/:slug` → `/product/:slug` → `/cart` → `/checkout` → `/order/:orderNumber`. Privacy page: `/privacy`.
 
-Admin flow: `/admin/login` → `/admin`; dashboard sections: `/admin/products` (new/edit), `/admin/orders` (detail/actions), `/admin/categories`, `/admin/settings`, and `/admin/homepage`.
+Admin flow: `/admin/login` → `/admin`; recovery: `/admin/forgot-password` → `/admin/auth/callback` → `/admin/reset-password`. Dashboard sections: `/admin/products` (new/edit), `/admin/orders` (detail/actions), `/admin/categories`, `/admin/settings`, and `/admin/homepage`.
 
 ## Changes made
 
@@ -25,6 +26,8 @@ Admin flow: `/admin/login` → `/admin`; dashboard sections: `/admin/products` (
 2. Added `public/manus-routes.json`, enumerating all public and admin page routes and dynamic route patterns.
 3. Restored the omitted Lightning CSS Linux optional module in the delivered dependency bundle; the lockfile already contained this package, and clean lockfile installation succeeds.
 4. Preserved all original archive entries when creating the updated ZIP; added review/navigation documentation without pruning the archive's existing content.
+5. Added the missing admin password-recovery request, Supabase PKCE callback, protected password-update form, validation tests, and route documentation.
+6. Added the missing `.env.example` template referenced by the setup guide and allowed only that placeholder file through `.gitignore`.
 
 ## Review and remaining work
 
@@ -32,17 +35,18 @@ Admin flow: `/admin/login` → `/admin`; dashboard sections: `/admin/products` (
 
 **Still worth addressing:**
 
-- `npm run lint` reports existing React Hooks issues in mounted-state/effect and imperative ref code, as well as `require()` style errors in the CommonJS test files and an ignored scratch-test file. This was not suppressed or mass-refactored in this change because those edits can affect interactive cart/menu/bubble behavior. Use the lint output as a follow-up cleanup list.
+- Full `npm run lint` still reports unrelated React Hooks/ref issues in existing soap-bubble code, a catalogue warning, and CommonJS import errors in the pre-existing WhatsApp tests. All changed TypeScript and ESM recovery files pass targeted ESLint; the unrelated lint cleanup is left as follow-up work.
 - Next warns that the repository's `middleware.ts` convention is deprecated in Next 16.4.6; its README says middleware is intentionally used for this version's production proxy behavior. Revisit when migrating framework versions.
 - Before launch, complete the README's real-Supabase setup and manual QA against the connected database and WhatsApp flow; replace fictional sample products/placeholder photography with genuine listings. Do not publish seed inventory or unverified authenticity claims.
 
 ## Verification
 
 - Clean `npm ci --include=optional --no-audit --no-fund`: passed.
-- `npm run build`: passed; App Router routes generated.
-- `npm test`: passed, 4/4 WhatsApp message tests.
+- `npm run build`: passed; recovery callback and reset page are request-rendered routes.
+- `npm test`: passed, 6/6 tests (four WhatsApp cases and two recovery-validation cases).
+- Targeted ESLint on changed application and recovery-test files: passed.
 - Preview: homepage 200, shop 200, route manifest 200.
-- `npm run lint`: not clean (18 existing errors, 2 warnings; see notes above).
+- `npm run lint`: not clean (19 unrelated errors, 2 warnings; see notes above).
 
 ## Route inventory
 
@@ -57,6 +61,9 @@ Admin flow: `/admin/login` → `/admin`; dashboard sections: `/admin/products` (
 | `/order/:orderNumber` | Private confirmation | Per-order cookie required |
 | `/privacy` | Privacy information | Public |
 | `/admin/login` | Admin sign-in | Public sign-in page |
+| `/admin/forgot-password` | Request an admin password recovery email | Public, enumeration-safe response |
+| `/admin/auth/callback` | Exchange the one-time Supabase recovery code | Public callback; checks active admin |
+| `/admin/reset-password` | Set a new admin password | Active admin session required |
 | `/admin` | Admin overview | Admin |
 | `/admin/products` | Product catalogue management | Admin |
 | `/admin/products/new` | Create product | Admin |

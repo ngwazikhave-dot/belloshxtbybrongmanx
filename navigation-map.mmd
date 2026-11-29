@@ -11,6 +11,10 @@ flowchart TD
   end
   subgraph ADMIN[Administration — authenticated]
     LOGIN[Sign in /admin/login] --> DASH[Dashboard /admin]
+    LOGIN --> RECOVER[Forgot password /admin/forgot-password]
+    RECOVER --> CALLBACK[Recovery callback /admin/auth/callback]
+    CALLBACK --> RESET[Set new password /admin/reset-password]
+    RESET --> DASH
     DASH --> PRODUCTS[Products /admin/products]
     PRODUCTS --> NEW[New product /admin/products/new]
     PRODUCTS --> EDIT[Edit product /admin/products/:id]

@@ -8,8 +8,9 @@ function missingConfig() {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const publicAdminRoutes = ["/admin/login", "/admin/forgot-password", "/admin/auth/callback"];
 
-  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+  if (pathname.startsWith("/admin") && !publicAdminRoutes.includes(pathname)) {
     if (missingConfig()) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
@@ -35,7 +36,8 @@ export async function middleware(request: NextRequest) {
 
     const { data: userData, error } = await supabase.auth.getUser();
     if (error || !userData.user) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      const destination = pathname === "/admin/reset-password" ? "/admin/login?recovery=invalid" : "/admin/login";
+      return NextResponse.redirect(new URL(destination, request.url));
     }
 
     const { data: profile } = await supabase
@@ -45,7 +47,8 @@ export async function middleware(request: NextRequest) {
       .maybeSingle();
 
     if (!profile?.is_active || (profile.role !== "owner" && profile.role !== "manager")) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      const destination = pathname === "/admin/reset-password" ? "/admin/login?recovery=invalid" : "/admin/login";
+      return NextResponse.redirect(new URL(destination, request.url));
     }
 
     return response;
