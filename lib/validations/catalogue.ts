@@ -93,6 +93,7 @@ export const homepageSlideInputSchema = z.object({
     .max(500)
     .optional()
     .refine((value) => !value || value.startsWith("/"), "Use an internal link beginning with /."),
+  placement: z.enum(["hero", "closing"]).optional(),
   sort_order: z.coerce.number().int().min(0).optional(),
   is_active: z.boolean().optional(),
 });

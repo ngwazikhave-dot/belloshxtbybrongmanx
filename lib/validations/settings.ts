@@ -19,6 +19,26 @@ export const settingsInputSchema = z.object({
   banner_title: z.string().trim().max(160).nullable().optional(),
   banner_cta_label: z.string().trim().max(60).nullable().optional(),
   banner_href: z.string().trim().max(500).nullable().optional(),
+  announcement_enabled: z.boolean().optional(),
+  announcement_text: z.string().trim().max(160).optional(),
+  announcement_link_label: z.string().trim().max(40).optional(),
+  announcement_href: z.string().trim().max(500).nullable().optional(),
+  homepage_hero_eyebrow: z.string().trim().max(80).optional(),
+  homepage_hero_title: z.string().trim().max(160).optional(),
+  homepage_hero_cta_label: z.string().trim().max(60).optional(),
+  homepage_hero_cta_href: z.string().trim().max(500).nullable().optional(),
+  homepage_categories_eyebrow: z.string().trim().max(80).optional(),
+  homepage_categories_title: z.string().trim().max(160).optional(),
+  homepage_new_arrivals_eyebrow: z.string().trim().max(80).optional(),
+  homepage_new_arrivals_title: z.string().trim().max(160).optional(),
+  homepage_best_sellers_eyebrow: z.string().trim().max(80).optional(),
+  homepage_best_sellers_title: z.string().trim().max(160).optional(),
+  homepage_iphones_eyebrow: z.string().trim().max(80).optional(),
+  homepage_iphones_title: z.string().trim().max(160).optional(),
+  homepage_shoes_eyebrow: z.string().trim().max(80).optional(),
+  homepage_shoes_title: z.string().trim().max(160).optional(),
+  homepage_clothing_eyebrow: z.string().trim().max(80).optional(),
+  homepage_clothing_title: z.string().trim().max(160).optional(),
   show_new_arrivals: z.boolean().optional(),
   show_best_sellers: z.boolean().optional(),
   show_iphones: z.boolean().optional(),
@@ -30,6 +50,12 @@ export const settingsInputSchema = z.object({
   }
   if (value.banner_href && !value.banner_href.startsWith("/") && !value.banner_href.startsWith("https://")) {
     ctx.addIssue({ code: "custom", path: ["banner_href"], message: "Use an internal path or an https link." });
+  }
+  for (const field of ["announcement_href", "homepage_hero_cta_href"] as const) {
+    const href = value[field];
+    if (href && !href.startsWith("/") && !href.startsWith("https://")) {
+      ctx.addIssue({ code: "custom", path: [field], message: "Use an internal path or an https link." });
+    }
   }
 });
 

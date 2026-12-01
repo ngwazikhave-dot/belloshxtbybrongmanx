@@ -10,6 +10,21 @@ import { Checkbox, Input, Label, Panel, Select, Textarea } from "@/components/ui
 import type { StoreSettings } from "@/lib/catalog-types";
 import { SoapBubbleButton } from "@/components/soap-bubble";
 
+const homepageTextFields = [
+  { key: "homepage_categories_eyebrow", label: "Categories eyebrow" },
+  { key: "homepage_categories_title", label: "Categories title" },
+  { key: "homepage_new_arrivals_eyebrow", label: "New arrivals eyebrow" },
+  { key: "homepage_new_arrivals_title", label: "New arrivals title" },
+  { key: "homepage_best_sellers_eyebrow", label: "Best sellers eyebrow" },
+  { key: "homepage_best_sellers_title", label: "Best sellers title" },
+  { key: "homepage_iphones_eyebrow", label: "iPhones eyebrow" },
+  { key: "homepage_iphones_title", label: "iPhones title" },
+  { key: "homepage_shoes_eyebrow", label: "Shoes eyebrow" },
+  { key: "homepage_shoes_title", label: "Shoes title" },
+  { key: "homepage_clothing_eyebrow", label: "Clothing eyebrow" },
+  { key: "homepage_clothing_title", label: "Clothing title" },
+] as const;
+
 export function SettingsForm({ settings }: { settings: StoreSettings }) {
   const [form, setForm] = useState({
     store_name: settings.store_name,
@@ -28,6 +43,26 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
     banner_title: settings.banner_title ?? "",
     banner_cta_label: settings.banner_cta_label ?? "",
     banner_href: settings.banner_href ?? "",
+    announcement_enabled: settings.announcement_enabled,
+    announcement_text: settings.announcement_text,
+    announcement_link_label: settings.announcement_link_label,
+    announcement_href: settings.announcement_href ?? "",
+    homepage_hero_eyebrow: settings.homepage_hero_eyebrow,
+    homepage_hero_title: settings.homepage_hero_title,
+    homepage_hero_cta_label: settings.homepage_hero_cta_label,
+    homepage_hero_cta_href: settings.homepage_hero_cta_href ?? "",
+    homepage_categories_eyebrow: settings.homepage_categories_eyebrow,
+    homepage_categories_title: settings.homepage_categories_title,
+    homepage_new_arrivals_eyebrow: settings.homepage_new_arrivals_eyebrow,
+    homepage_new_arrivals_title: settings.homepage_new_arrivals_title,
+    homepage_best_sellers_eyebrow: settings.homepage_best_sellers_eyebrow,
+    homepage_best_sellers_title: settings.homepage_best_sellers_title,
+    homepage_iphones_eyebrow: settings.homepage_iphones_eyebrow,
+    homepage_iphones_title: settings.homepage_iphones_title,
+    homepage_shoes_eyebrow: settings.homepage_shoes_eyebrow,
+    homepage_shoes_title: settings.homepage_shoes_title,
+    homepage_clothing_eyebrow: settings.homepage_clothing_eyebrow,
+    homepage_clothing_title: settings.homepage_clothing_title,
     show_new_arrivals: settings.show_new_arrivals,
     show_best_sellers: settings.show_best_sellers,
     show_iphones: settings.show_iphones,
@@ -71,6 +106,8 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
         banner_title: form.banner_title || null,
         banner_cta_label: form.banner_cta_label || null,
         banner_href: form.banner_href || null,
+        announcement_href: form.announcement_href || null,
+        homepage_hero_cta_href: form.homepage_hero_cta_href || null,
       });
       if (!result.ok) {
         setError(result.error);
@@ -185,6 +222,59 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
           {form.banner_image_url ? <button type="button" onClick={() => patch({ banner_image_url: "" })} className="text-xs text-sale underline underline-offset-4">Remove</button> : null}
         </div>
         <p className="mt-2 text-xs text-stone">The banner is omitted from the homepage when there is no image and title.</p>
+      </Panel>
+
+      <Panel title="Announcement strip">
+        <div className="mt-2">
+          <Checkbox label="Show announcement bar" checked={form.announcement_enabled} onChange={(value) => patch({ announcement_enabled: value })} />
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Label htmlFor="announcement-text">Announcement text</Label>
+            <Input id="announcement-text" value={form.announcement_text} onChange={(event) => patch({ announcement_text: event.target.value })} maxLength={160} />
+          </div>
+          <div>
+            <Label htmlFor="announcement-link-label">Link label</Label>
+            <Input id="announcement-link-label" value={form.announcement_link_label} onChange={(event) => patch({ announcement_link_label: event.target.value })} maxLength={40} />
+          </div>
+          <div>
+            <Label htmlFor="announcement-href">Link (internal path or https)</Label>
+            <Input id="announcement-href" value={form.announcement_href} onChange={(event) => patch({ announcement_href: event.target.value })} placeholder="/shop" />
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title="Hero campaign copy">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="homepage-hero-eyebrow">Eyebrow</Label>
+            <Input id="homepage-hero-eyebrow" value={form.homepage_hero_eyebrow} onChange={(event) => patch({ homepage_hero_eyebrow: event.target.value })} maxLength={80} />
+          </div>
+          <div>
+            <Label htmlFor="homepage-hero-title">Fallback headline</Label>
+            <Input id="homepage-hero-title" value={form.homepage_hero_title} onChange={(event) => patch({ homepage_hero_title: event.target.value })} maxLength={160} />
+          </div>
+          <div>
+            <Label htmlFor="homepage-hero-cta">Button label</Label>
+            <Input id="homepage-hero-cta" value={form.homepage_hero_cta_label} onChange={(event) => patch({ homepage_hero_cta_label: event.target.value })} maxLength={60} />
+          </div>
+          <div>
+            <Label htmlFor="homepage-hero-href">Button link (internal path or https)</Label>
+            <Input id="homepage-hero-href" value={form.homepage_hero_cta_href} onChange={(event) => patch({ homepage_hero_cta_href: event.target.value })} placeholder="/shop" />
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-stone">A slide title in Homepage campaigns takes precedence over the fallback headline. Slide title, subtitle and link remain editable there.</p>
+      </Panel>
+
+      <Panel title="Homepage section copy">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {homepageTextFields.map((field) => (
+            <div key={field.key}>
+              <Label htmlFor={field.key}>{field.label}</Label>
+              <Input id={field.key} value={form[field.key]} onChange={(event) => patch({ [field.key]: event.target.value } as Partial<typeof form>)} maxLength={field.key.endsWith("eyebrow") ? 80 : 160} />
+            </div>
+          ))}
+        </div>
       </Panel>
 
       <Panel title="Social">

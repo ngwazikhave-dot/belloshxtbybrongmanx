@@ -230,7 +230,7 @@ export async function adminGetSlides() {
   if (!client) return [];
   const { data } = await client
     .from("homepage_slides")
-    .select("id,image_url,alt,title,subtitle,href,sort_order,is_active")
+    .select("id,image_url,alt,title,subtitle,href,placement,sort_order,is_active")
     .order("sort_order");
   return data ?? [];
 }

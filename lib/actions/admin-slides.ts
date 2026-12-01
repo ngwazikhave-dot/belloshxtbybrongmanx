@@ -23,6 +23,7 @@ export async function saveHomepageSlide(payload: unknown) {
     title: input.title ?? "",
     subtitle: input.subtitle ?? "",
     href: input.href || null,
+    placement: input.placement ?? "hero",
     sort_order: input.sort_order ?? 0,
     is_active: input.is_active ?? true,
   };

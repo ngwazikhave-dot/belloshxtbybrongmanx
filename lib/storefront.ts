@@ -46,7 +46,7 @@ export async function getHomepageSlides(): Promise<HomepageSlide[]> {
   if (!supabase) return [];
   const { data } = await supabase
     .from("homepage_slides")
-    .select("id,image_url,alt,title,subtitle,href,sort_order,is_active")
+    .select("id,image_url,alt,title,subtitle,href,placement,sort_order,is_active")
     .eq("is_active", true)
     .order("sort_order");
   return (data ?? []) as HomepageSlide[];
@@ -229,7 +229,7 @@ export async function getHomeData(): Promise<HomeData> {
     ids.map((id) => products.find((product) => product.id === id)).filter((product): product is StoreProduct => Boolean(product));
 
   const soldRanked = bySortedArray(bestSellerIds).slice(0, 8);
-  const fallbackPopular = [...products].sort((a, b) => b.popularity_rank - a.popularity_rank);
+  const fallbackPopular = products.filter((product) => product.is_best_seller).sort((a, b) => b.popularity_rank - a.popularity_rank);
   const bestSellers = (soldRanked.length ? soldRanked : fallbackPopular).slice(0, 8);
 
   const shoes = products

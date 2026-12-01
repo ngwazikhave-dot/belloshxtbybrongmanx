@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { MoreHorizontal, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { deleteHomepageSlide, saveHomepageSlide } from "@/lib/actions/admin-slides";
 import { uploadCatalogueImage } from "@/lib/actions/admin-products";
-import { Checkbox, FieldError, Input, Label, Panel } from "@/components/ui/form";
+import { Checkbox, FieldError, Input, Label, Panel, Select } from "@/components/ui/form";
 import { SoapBubbleButton, SoapBubbleMenu } from "@/components/soap-bubble";
 
 type Slide = {
@@ -16,6 +16,7 @@ type Slide = {
   title: string;
   subtitle: string;
   href: string | null;
+  placement: "hero" | "closing";
   sort_order: number;
   is_active: boolean;
 };
@@ -27,11 +28,12 @@ type Draft = {
   title: string;
   subtitle: string;
   href: string;
+  placement: "hero" | "closing";
   sort_order: string;
   is_active: boolean;
 };
 
-const empty: Draft = { image_url: "", alt: "", title: "", subtitle: "", href: "", sort_order: "0", is_active: true };
+const empty: Draft = { image_url: "", alt: "", title: "", subtitle: "", href: "", placement: "hero", sort_order: "0", is_active: true };
 
 export function HomepageManager({ slides }: { slides: Slide[] }) {
   const [draft, setDraft] = useState<Draft>(empty);
@@ -52,6 +54,7 @@ export function HomepageManager({ slides }: { slides: Slide[] }) {
       title: slide.title,
       subtitle: slide.subtitle,
       href: slide.href ?? "",
+      placement: slide.placement,
       sort_order: String(slide.sort_order),
       is_active: slide.is_active,
     });
@@ -90,6 +93,7 @@ export function HomepageManager({ slides }: { slides: Slide[] }) {
         title: draft.title,
         subtitle: draft.subtitle,
         href: draft.href || undefined,
+        placement: draft.placement,
         sort_order: Number(draft.sort_order) || 0,
         is_active: draft.is_active,
       });
@@ -153,6 +157,13 @@ export function HomepageManager({ slides }: { slides: Slide[] }) {
                 <Label htmlFor="slide-order">Order</Label>
                 <Input id="slide-order" type="number" min={0} value={draft.sort_order} onChange={(event) => patch({ sort_order: event.target.value })} />
               </div>
+              <div>
+                <Label htmlFor="slide-placement">Placement</Label>
+                <Select id="slide-placement" value={draft.placement} onChange={(event) => patch({ placement: event.target.value as Draft["placement"] })}>
+                  <option value="hero">Hero</option>
+                  <option value="closing">Closing campaign</option>
+                </Select>
+              </div>
               <div className="flex items-end pb-2">
                 <Checkbox label="Active" checked={draft.is_active} onChange={(value) => patch({ is_active: value })} />
               </div>
@@ -208,7 +219,7 @@ export function HomepageManager({ slides }: { slides: Slide[] }) {
                   {slide.is_active ? "Active" : "Hidden"}
                 </span>
               </div>
-              <p className="text-xs text-stone">Order {slide.sort_order}{slide.href ? ` · ${slide.href}` : ""}</p>
+              <p className="text-xs text-stone">{slide.placement === "closing" ? "Closing campaign" : "Hero campaign"} · Order {slide.sort_order}{slide.href ? ` · ${slide.href}` : ""}</p>
               <div className="flex gap-2 pt-1">
                 <SoapBubbleMenu
                   round
@@ -235,7 +246,7 @@ export function HomepageManager({ slides }: { slides: Slide[] }) {
       {!slides.length && !editing ? (
         <div className="rounded-[18px] border border-dashed border-sand bg-card p-8 text-center">
           <p className="font-display text-2xl">No slides yet.</p>
-          <p className="mt-2 text-sm text-stone">The hero falls back to the headline and Shop Now. Add at least two slides to mount the carousel.</p>
+          <p className="mt-2 text-sm text-stone">Add hero slides for the homepage carousel, or assign an active slide to the closing campaign. The hero uses the store’s fallback image until a slide is added.</p>
         </div>
       ) : null}
     </div>

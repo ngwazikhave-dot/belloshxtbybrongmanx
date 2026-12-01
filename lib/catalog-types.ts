@@ -56,6 +56,7 @@ export type HomepageSlide = {
   title: string;
   subtitle: string;
   href: string | null;
+  placement: "hero" | "closing";
   sort_order: number;
   is_active: boolean;
 };
@@ -77,6 +78,26 @@ export type StoreSettings = {
   banner_title: string | null;
   banner_cta_label: string | null;
   banner_href: string | null;
+  announcement_enabled: boolean;
+  announcement_text: string;
+  announcement_link_label: string;
+  announcement_href: string | null;
+  homepage_hero_eyebrow: string;
+  homepage_hero_title: string;
+  homepage_hero_cta_label: string;
+  homepage_hero_cta_href: string | null;
+  homepage_categories_eyebrow: string;
+  homepage_categories_title: string;
+  homepage_new_arrivals_eyebrow: string;
+  homepage_new_arrivals_title: string;
+  homepage_best_sellers_eyebrow: string;
+  homepage_best_sellers_title: string;
+  homepage_iphones_eyebrow: string;
+  homepage_iphones_title: string;
+  homepage_shoes_eyebrow: string;
+  homepage_shoes_title: string;
+  homepage_clothing_eyebrow: string;
+  homepage_clothing_title: string;
   show_new_arrivals: boolean;
   show_best_sellers: boolean;
   show_iphones: boolean;
@@ -101,6 +122,26 @@ export const defaultSettings: StoreSettings = {
   banner_title: null,
   banner_cta_label: null,
   banner_href: null,
+  announcement_enabled: true,
+  announcement_text: "First Grade. Best Finds. Better Prices.",
+  announcement_link_label: "Read more",
+  announcement_href: "/shop",
+  homepage_hero_eyebrow: "BELLO$HXT BY BRONGMAN · LILONGWE",
+  homepage_hero_title: "The pieces worth finding.",
+  homepage_hero_cta_label: "Shop the edit",
+  homepage_hero_cta_href: "/shop",
+  homepage_categories_eyebrow: "THE EDIT",
+  homepage_categories_title: "Shop by category.",
+  homepage_new_arrivals_eyebrow: "NEW FINDS",
+  homepage_new_arrivals_title: "Just landed.",
+  homepage_best_sellers_eyebrow: "BELLO$HXT PICKS",
+  homepage_best_sellers_title: "Worth finding.",
+  homepage_iphones_eyebrow: "TECH EDIT",
+  homepage_iphones_title: "Phones worth owning.",
+  homepage_shoes_eyebrow: "STEP OUT",
+  homepage_shoes_title: "Good shoes, better finds.",
+  homepage_clothing_eyebrow: "WARDROBE",
+  homepage_clothing_title: "The rotation.",
   show_new_arrivals: true,
   show_best_sellers: true,
   show_iphones: true,
