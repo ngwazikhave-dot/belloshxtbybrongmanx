@@ -32,6 +32,6 @@
 
 ## 5. Push the tested refresh and verify the existing Vercel domain
 
-- [ ] Commit and push the approved code/migration/docs to the existing repository `ngwazikhave-dot/belloshxtbybrongmanx`, branch `main`, preserving any concurrent upstream commits.
-- [ ] The existing Vercel project redeploys from that same repository and the production deployment reaches `READY`.
-- [ ] Confirm the existing verified custom domain `https://belloshxtbybrongman.us.ci` remains attached and serves the new production deployment. Do not add a new Vercel project or change DNS/domain ownership.
+- [x] Commit and push the approved code/migration/docs to the existing repository `ngwazikhave-dot/belloshxtbybrongmanx`, branch `main`, preserving any concurrent upstream commits.
+- [x] The existing Vercel project redeploys from that same repository and the production deployment reaches `READY`.
+- [x] Confirm the existing verified custom domain `https://belloshxtbybrongman.us.ci` remains attached and serves the new production deployment. Do not add a new Vercel project or change DNS/domain ownership.
