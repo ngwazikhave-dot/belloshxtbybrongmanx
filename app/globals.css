@@ -1,34 +1,49 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #1A1A1A;
-  --color-charcoal: #111111;
-  --color-paper: #F7F4EF;
-  --color-card: #F3F1EC;
-  --color-sand: #E7E2DA;
-  --color-stone: #6B6B6B;
-  --color-brass: #1A1A1A;
+  --color-ink: #16324A;
+  --color-charcoal: #16324A;
+  --color-paper: #F4FAFE;
+  --color-card: #E8F4FC;
+  --color-sand: #D3E6F4;
+  --color-stone: #5C7A90;
+  --color-brass: #3D8FD4;
   --color-sale: #8C3A2F;
   --font-display: var(--font-fraunces);
   --font-sans: var(--font-outfit);
 }
 
 @layer base {
-  html { background: #F7F4EF; scroll-behavior: smooth; }
-  body { background: #F7F4EF; color: #1A1A1A; font-family: var(--font-outfit), sans-serif; }
-  :focus-visible { outline: 2px solid #1A1A1A; outline-offset: 3px; }
-  ::selection { color: #F7F4EF; background: #1A1A1A; }
+  html { background: #F4FAFE; scroll-behavior: smooth; }
+  body { background: #F4FAFE; color: #16324A; font-family: var(--font-outfit), sans-serif; }
+  :focus-visible { outline: 2px solid #3D8FD4; outline-offset: 3px; }
+  ::selection { color: #FFFFFF; background: #3D8FD4; }
 }
 
 @layer components {
-  .section-kicker { @apply text-[9px] font-medium uppercase tracking-[.2em] text-[#6B6B6B] sm:text-[10px]; }
+  .section-kicker { @apply text-[9px] font-medium uppercase tracking-[.2em] text-[#5C7A90] sm:text-[10px]; }
   .product-rail-track { scrollbar-width: none; -ms-overflow-style: none; }
   .product-rail-track::-webkit-scrollbar { display: none; }
-  .editorial-pill:hover, .editorial-pill:focus-visible { background: #1A1A1A; color: #fff; }
-  @keyframes flex-carousel-fade { from { opacity: 0; } to { opacity: 1; } }
-  .flex-carousel[data-intro="fade"] { animation: flex-carousel-fade 500ms ease-out both; }
+  .editorial-pill:hover, .editorial-pill:focus-visible { background: #3D8FD4; color: #fff; }
+  .fiber-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0.42;
+  }
+  .fiber-bg > .ghost-fibers-container { height: 100%; }
+  .hero-slide-progress { transform: scaleX(0); transform-origin: left center; }
+  .hero-slide-progress[data-running="true"] { animation: hero-slide-progress 5s linear forwards; }
+  .hero-slide-progress[data-paused="true"] { animation-play-state: paused; }
+  @keyframes hero-slide-progress { to { transform: scaleX(1); } }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .hero-slide-progress { transform: scaleX(1); }
 }

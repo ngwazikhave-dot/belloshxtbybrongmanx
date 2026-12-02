@@ -1,44 +1,45 @@
-# BELLO$HXT Editorial Storefront Refresh — Plan
+# BELLO$HXT Light-Blue Storefront Refresh — Plan
 
-## Goal
-Refresh the BELLO$HXT storefront toward the supplied premium menswear editorial direction while keeping the existing Malawi store, catalogue, checkout, WhatsApp order flow, Supabase data, and Vercel custom domain. The public UI should use real campaign/product imagery already uploaded by the shop; products, prices, variants, inventory and stock state must continue to come from the existing catalogue. Do not copy ZANEROBE/Aimé Leon Dore/Kith/Nate Robinson marks or imply their endorsement, do not invent merchandise, and do not advertise worldwide/free shipping because the current delivery setting is a quote.
+## Goal and constraints
+
+Upgrade the existing BELLO$HXT storefront in place. Preserve the Supabase catalogue, admin-managed campaigns, Malawi/MWK pricing, stock checks, cart, checkout, WhatsApp handoff, existing routes, GitHub repository, Vercel project and custom domain. Use only real shop-managed imagery and catalogue data. Do not convert prices to AUD without a confirmed exchange rate, invent sizes or product relations, or advertise unsupported stores, account, loyalty or customer-portal features. The campaign image/copy/CTA remain editable from the existing admin tools.
 
 ## Design
 
-- **Design movement:** Quiet luxury streetwear editorial, adapted for BELLO$HXT’s local thrift and pre-owned catalogue rather than copying another retailer.
-- **Core principles:** (1) Real shop-uploaded photography leads; controls recede. (2) One-of-one catalogue items stay accurate and visibly priced in MWK. (3) Editorial typography and large negative space replace decorative card chrome. (4) Every campaign message, image, featured product and merchandising band remains editable or selectable in admin.
-- **Color philosophy:** Warm `#F7F4EF` off-white as the paper field, `#F3F1EC` as the quiet product surface, `#1A1A1A` for text, `#6B6B6B` for muted copy, and black for a slim announcement strip. Avoid gradients, heavy shadows and unnecessary rounded cards. Keep forest green to imagery/photography and the familiar WhatsApp affordance.
-- **Layout paradigm:** Thin top announcement, then a restrained sticky navigation that overlays the campaign hero and gains an opaque paper/white surface while scrolling. Use a broad approximately 70vh image-led hero, followed by horizontally swipeable product rails with a partial next tile, a full-bleed editorial promotion, a second product rail, category discovery and an optional closing campaign image. Small centered uppercase section labels anchor the generous vertical rhythm.
-- **Signature elements:** Tiny tracked uppercase labels; a large italic Fraunces editorial headline; hairline dividers and white pill CTAs that invert to black on hover/focus.
-- **Interaction philosophy:** Product rails move one tile on arrow click and remain swipe/drag-friendly. Product tiles use an alternate uploaded image on hover when present, keep price and available sizes visible, and show unavailable sizes quietly. No unavailable action is presented as a real purchase control. The mobile layout keeps the announcement, collapses navigation, layers title over the hero, and shows roughly 1.2 product tiles per viewport.
-- **Animation:** Restrained fades and small image changes only; no springy/bubble effects on the new homepage. Honor `prefers-reduced-motion` and preserve keyboard navigation and visible focus.
-- **Typography system:** Outfit for tracked navigation, labels, prices and controls; Fraunces italic for campaign titles and section headlines; existing Next Font loading retained.
-- **Brand essence:** A considered local edit of distinctive thrift and pre-owned finds for Lilongwe shoppers; personality: assured, curated, grounded.
-- **Brand voice:** Short, specific and calm; examples: “The pieces worth finding.” / “A new rotation, selected in Lilongwe.” Avoid unsupported authenticity, stock, delivery or shipping claims.
-- **Wordmark & logo:** Keep the existing BELLO$HXT / BY BRONGMAN wordmark in the current admin-provided logo if set, otherwise use a tracked typographic wordmark; do not generate a replacement logo.
-- **Signature brand color:** Off-white paper is the distinctive site surface, with existing black wordmark contrast; green is reserved for photography/WhatsApp affordance.
+- **Design movement:** Cool-toned menswear editorial, using airy white product surfaces and pale blue accents while letting real merchandise photography lead.
+- **Core principles:** (1) Real product and campaign photography stays unobstructed. (2) Real prices, sizes and stock remain authoritative. (3) The visual system is light, readable and thin-lined rather than card-heavy. (4) Motion is restrained, pausable and accessible.
+- **Color philosophy:** White `#FFFFFF` and mist-blue `#E8F4FC` / `#F4FAFE` surfaces set a clean, open field. Accent blue `#3D8FD4` supplies focus and action affordance; `#16324A` carries text; `#5C7A90` handles muted content; `#D3E6F4` defines light borders. Avoid beige, black bars and heavy shadows.
+- **Layout paradigm:** Solid sticky white navigation above an approximately 70vh image-led campaign carousel. Place the campaign copy inside a compact white card, separate from the clothing. Follow with two horizontal product rails, a full-width shop-uploaded editorial image between them, then up to six data-backed recommendations and a light footer.
+- **Signature elements:** Small tracked uppercase labels; deep-blue italic serif campaign title inside a white caption panel; a fixed pale-blue-ink Ghost Fibers canvas visible only around content edges and behind opaque photos.
+- **Interaction philosophy:** The hero auto-advances every five seconds with pause-on-hover, arrows, dots, a progress indicator and a 600ms crossfade. Rails swipe horizontally and arrows advance one card. Product links remain usable; quick view is available from the recommendation tiles and includes real images, variants and add-to-bag behavior. Honor reduced-motion preferences.
+- **Typography system:** Retain the loaded Outfit geometric sans for labels, prices and controls, and Fraunces italic for campaign headlines.
+- **Brand essence:** A considered local edit of distinctive thrift and pre-owned finds for Lilongwe shoppers; assured, curated, grounded.
+- **Brand voice:** Short and specific; keep admin-provided slide copy or use generic fallback wording that makes no unsupported claim. Do not adopt the prompt's sample capsule/collaboration names unless the shop enters them.
+- **Wordmark & logo:** Retain the current BELLO$HXT / BY BRONGMAN wordmark or admin-uploaded logo.
+- **Signature brand color:** `#3D8FD4`, used sparingly for actions and focus.
 
 ## Implementation approach
 
-1. Rework the home composition in `app/(store)/page.tsx` and `components/store/landing-stage.tsx` into the image-led campaign hero and admin-backed sections. Reuse active campaign images from Supabase Storage and actual product images from `products`; do not bundle stock/product lookalikes. Preserve empty-state behavior when no products or usable images exist.
-2. Add a responsive homepage product rail component and update the existing product tile treatment for photography-first presentation, alternate-angle image when supplied, compact MWK price, condition, and available size labels. Keep `ProductGrid` available for the shop/category/related-product routes.
-3. Update `components/layout/store-chrome.tsx` and the home-specific header/menu treatment to use the slim announcement and tracked editorial navigation while retaining current route destinations, cart, responsive menu and WhatsApp controls. Do not create unsupported Stores, Loyalty, Client Portal or Our Story routes.
-4. Extend existing admin edit surfaces instead of introducing an external CMS. `/admin/homepage` already edits uploaded slides; add a placement selector for Hero versus Closing campaign panels. `/admin/settings` already edits the promo image/copy and merchandising toggles; add validated announcement and homepage section labels/CTA fields. Products, category names, available sizes and prices remain edited in their existing admin forms.
-5. Add an additive Supabase migration with safe defaults for the new storefront settings and a `homepage_slides` placement field. Preserve all existing rows; existing slides default to Hero. Apply this migration to the already-connected production project before the deployment relies on the fields. No seed, replacement or destructive data operation.
-6. Update global storefront design tokens and ensure existing non-home store/admin flows still use their established checkout/admin behavior. Keep `public/manus-routes.json` unchanged unless a real route is added.
-7. Run TypeScript/build and existing unit tests, perform code-level/HTTP checks, commit and push the intended change to GitHub `main`, then confirm Vercel’s production deployment reaches READY and the existing verified domain `https://belloshxtbybrongman.us.ci` still resolves to it.
+1. Add the official React Bits Ghost Fibers JavaScript/CSS source and MIT + Commons Clause license under `components/store/ghost-fibers/`; the copied component uses WebGL2 directly, so no new dependency is required. Set the supplied light-mode configuration, retain the corrected `className` template, mount one fixed non-interactive background behind storefront content, and pause it when reduced motion is requested. Do not tint opaque hero/product photos.
+2. Rework the existing homepage hero as a real-slide carousel with 5-second autoplay, hover pause, 600ms crossfade, accessible arrows/dots and a progress bar. Continue using active Supabase `homepage_slides`; do not manufacture campaign identities or imagery. When fewer than three shop-uploaded slides exist, show the available slides instead of inventing content; the admin manager remains the route to add more.
+3. Refresh the shared store header/footer and global color tokens to the supplied blue-and-white palette. Keep only actual working routes/controls in navigation; retain Shop, New Arrivals, categories, search, bag and WhatsApp. Do not create unsupported Stores, Loyalty, Account or Our Story functionality.
+4. Compose two real-data homepage product rails and the existing editable promo image/copy between them. Display actual MWK prices, available variant sizes, the existing New marker, alternate uploaded images on hover and image fields that keep the full product visible. Keep the existing shop/category/product routes unchanged.
+5. Add a data-backed “You may also like” recommendation section using unique active catalogue products not shown in either rail. Derive recommendation reasons only from available category/color/merchandising metadata; do not invent capsule or often-bought-together relationships. Provide quick view with up to three uploaded images, actual size/color variants, stock-aware add-to-bag, and up to three genuinely related products when available.
+6. Use current Supabase/admin settings and slide fields; avoid a database migration unless implementation reveals an essential editable field cannot be represented by existing admin-backed data. Keep the empty/catalogue-short behavior truthful and graceful.
+7. Preserve the existing repository structure and route manifest. Run applicable typecheck, lint, tests and production build; review the final change read-only; push the user-authorized change to the existing `main`, then verify Vercel deployment status and the same production domain.
 
 ## Project structure
 
-- `app/(store)/page.tsx`: server-side homepage assembly from existing Supabase-backed store data.
-- `components/store/landing-stage.tsx` and new homepage rail/campaign components: public hero, editorial campaigns and responsive merchandising interactions.
-- `components/layout/store-chrome.tsx` and `components/layout/store-menu.tsx`: shared navigation, announcement, bag/cart access, mobile menu and footer.
-- `components/products/store-product-card.tsx`: shared product presentation; retain grid API for product-list pages.
-- `components/admin/homepage-manager.tsx` and `/admin/homepage`: upload/manage campaign images, copy, destinations and placements.
-- `components/admin/settings-form.tsx`, `lib/validations/settings.ts`, `lib/actions/admin-catalog.ts`, `lib/catalog-types.ts`, `lib/storefront.ts`: validated editing, persistence and typed public/admin settings.
-- `supabase/migrations`: one additive migration for the new fields and slide placement.
-- `app/globals.css`: global color/interaction tokens and reduced-motion rules.
+- `app/(store)/page.tsx`: server-side homepage composition from active store settings, slides and real products.
+- `app/(store)/layout.tsx` and `components/layout/store-bubble-shell.tsx`: fixed effect layering within the storefront shell.
+- `components/store/ghost-fibers/`: official WebGL component and CSS.
+- `components/store/homepage-hero.tsx`: accessible autoplay campaign carousel.
+- `components/store/product-rail.tsx`, `components/store/product-recommendations.tsx` and quick-view UI: responsive rails and recommendations.
+- `components/products/store-product-card.tsx`: shared product tile used in homepage and shop/catalogue pages.
+- `components/layout/store-chrome.tsx` and `app/globals.css`: navigation, footer and color/motion tokens.
+- `lib/catalog-types.ts`, `lib/storefront.ts` and a pure recommendation helper if needed: existing data shapes and truthful recommendation selection.
+- `components/admin/homepage-manager.tsx` and existing settings editor: continue managing real campaign imagery and copy without new fictional defaults.
 
-## Scope boundaries
+## Delivery boundaries
 
-Preserve the custom domain and GitHub/Vercel project; do not create a new project. Do not change checkout semantics, payment collection, WhatsApp message-sending behavior, admin authentication, order data, stock or customer records. Do not claim delivery is free or worldwide. The “Stores”, “Our Story”, “Loyalty & Rewards” and “Client Portal” items in the supplied example are omitted because the current application has no such destinations.
+Do not alter order/customer/inventory records, payment collection, checkout semantics, WhatsApp messaging, authentication or admin permissions. Do not run a test purchase against production. Reuse the current GitHub `main`, Vercel project and verified domain; do not create a new project or alter DNS.

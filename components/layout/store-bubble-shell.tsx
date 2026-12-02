@@ -1,3 +1,3 @@
 export function StoreBubbleShell({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-paper">{children}</div>;
+  return <div className="store-shell relative isolate min-h-screen">{children}</div>;
 }

@@ -206,6 +206,7 @@ export type HomeData = {
   productCount: number;
   featured: StoreProduct[];
   nextProduct: StoreProduct | null;
+  products: StoreProduct[];
   newArrivals: StoreProduct[];
   bestSellers: StoreProduct[];
   iphones: StoreProduct[];
@@ -247,6 +248,7 @@ export async function getHomeData(): Promise<HomeData> {
     productCount: products.length,
     featured,
     nextProduct,
+    products,
     newArrivals: products.filter((product) => product.is_new_arrival).slice(0, 8),
     bestSellers,
     iphones: products.filter((product) => product.category?.slug === "iphones" && product.featured).slice(0, 8),

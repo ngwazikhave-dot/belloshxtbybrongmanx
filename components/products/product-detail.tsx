@@ -188,7 +188,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                             sold
                               ? "cursor-not-allowed border-stone/50 text-stone"
                               : active
-                                ? "border-ink shadow-[inset_0_0_0_1px_#141311]"
+                                ? "border-[#3D8FD4] shadow-[inset_0_0_0_1px_#3D8FD4]"
                                 : "border-stone/60 hover:border-ink"
                           }`}
                         >
@@ -219,7 +219,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                             sold
                               ? "cursor-not-allowed border-stone/50 text-stone"
                               : active
-                                ? "border-ink shadow-[inset_0_0_0_1px_#141311]"
+                                ? "border-[#3D8FD4] shadow-[inset_0_0_0_1px_#3D8FD4]"
                                 : "border-stone/60 hover:border-ink"
                           }`}
                         >
