@@ -74,9 +74,14 @@
     height: 100dvh;
     overflow: hidden;
     pointer-events: none;
-    opacity: .2;
+    opacity: .24;
   }
   .slats-bg > .micro-slats { height: 100%; }
+}
+
+@layer utilities {
+  .storefront-theme .bg-paper { background-color: rgb(16 16 16 / .82); }
+  .storefront-theme .bg-card { background-color: rgb(36 36 36 / .78); }
 }
 
 @media (prefers-reduced-motion: reduce) {
