@@ -74,9 +74,6 @@ export function HomepageHero({ slides, settings }: { slides: HomepageSlide[]; se
 
           {canAdvance ? (
             <>
-              <div className="absolute inset-x-0 bottom-0 z-10 h-1 bg-black/35" aria-hidden="true">
-                <span key={`${index}-${paused}`} className="hero-slide-progress block h-full bg-brass" data-running={!paused} data-paused={interactionPaused} />
-              </div>
               <div className="absolute inset-x-3 bottom-5 z-20 flex items-center justify-between sm:inset-x-6">
                 <button type="button" onClick={() => move(-1)} aria-label="Previous campaign" className="grid h-11 w-11 place-items-center border border-paper/50 bg-black/60 text-paper transition-colors hover:border-brass hover:text-brass">
                   <ArrowLeft size={18} strokeWidth={1.5} />

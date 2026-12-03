@@ -45,6 +45,7 @@
     background: var(--theme-paper);
     color: var(--theme-ink);
   }
+  .store-shell { background: #101010; }
   .storefront-theme {
     --theme-ink: #f4f1e8;
     --theme-paper: #101010;
@@ -55,15 +56,16 @@
     --theme-sale: #ff8174;
     color-scheme: dark;
     min-height: 100vh;
-    background: var(--theme-paper);
+    background: transparent;
     color: var(--theme-ink);
   }
+  .storefront-theme img:not(.store-logo-image) { border-radius: .875rem; }
   .section-kicker { @apply text-[9px] font-medium uppercase tracking-[.2em] text-stone sm:text-[10px]; }
   .product-rail-track { scrollbar-width: none; -ms-overflow-style: none; }
   .product-rail-track::-webkit-scrollbar { display: none; }
   .editorial-pill { transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
   .editorial-pill:hover, .editorial-pill:focus-visible { background: #c8f31d; border-color: #c8f31d; color: #101010; }
-  .fiber-bg {
+  .slats-bg {
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -72,16 +74,11 @@
     height: 100dvh;
     overflow: hidden;
     pointer-events: none;
-    opacity: 0.055;
+    opacity: .2;
   }
-  .fiber-bg > .ghost-fibers-container { height: 100%; }
-  .hero-slide-progress { transform: scaleX(0); transform-origin: left center; }
-  .hero-slide-progress[data-running="true"] { animation: hero-slide-progress 5s linear forwards; }
-  .hero-slide-progress[data-paused="true"] { animation-play-state: paused; }
-  @keyframes hero-slide-progress { to { transform: scaleX(1); } }
+  .slats-bg > .micro-slats { height: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
-  .hero-slide-progress { transform: scaleX(1); }
 }

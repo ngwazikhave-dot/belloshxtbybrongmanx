@@ -72,7 +72,7 @@ export function StoreMenu({
                 <X size={18} />
               </button>
             </div>
-            <nav className="flex flex-col gap-0 overflow-y-auto px-5 py-5 font-display text-3xl font-medium uppercase leading-none tracking-[-.025em]" aria-label="Main navigation">
+            <nav className="flex min-h-0 flex-1 flex-col gap-0 overflow-y-auto overscroll-contain touch-pan-y px-5 py-5 font-display text-3xl font-medium uppercase leading-none tracking-[-.025em]" aria-label="Main navigation">
               <Link href="/" onClick={onClose} className="border-b border-sand py-3.5">Home</Link>
               <Link href="/shop" onClick={onClose} className="border-b border-sand py-3.5">Shop all</Link>
               <Link href="/shop?sort=newest" onClick={onClose} className="border-b border-sand py-3.5">New arrivals</Link>

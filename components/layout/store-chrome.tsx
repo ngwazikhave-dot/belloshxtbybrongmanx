@@ -49,7 +49,7 @@ export function StoreHeader({ categories, settings }: { categories: StoreCategor
             <Link href="/" className="flex items-center leading-none" aria-label={`${settings.store_name} home`}>
               {settings.logo_url ? (
                 <span className="relative block h-9 w-28 sm:w-32">
-                  <Image src={settings.logo_url} alt={settings.store_name} fill sizes="128px" className="object-contain object-left" />
+                  <Image src={settings.logo_url} alt={settings.store_name} fill sizes="128px" className="store-logo-image object-contain object-left" />
                 </span>
               ) : (
                 <span>
