@@ -28,7 +28,7 @@ export function StoreProductCard({
 
   return (
     <article className="group min-w-0">
-      <div className={`relative overflow-hidden border border-sand bg-card ${layout === "rail" ? "aspect-[4/5]" : "aspect-[4/5]"}`}>
+      <div className={`relative overflow-hidden rounded-[14px] border border-sand bg-card ${layout === "rail" ? "aspect-[4/5]" : "aspect-[4/5]"}`}>
         <Link href={`/product/${product.slug}`} className="block h-full" aria-label={`View ${product.name}, ${formatMWK(product.price)}`}>
           {image ? (
             <>

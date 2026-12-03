@@ -50,7 +50,7 @@ export function ProductRail({
           </div>
         </div>
       </div>
-      <div ref={trackRef} className="product-rail-track flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:gap-4 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2))]" role="group" aria-label={title} tabIndex={0}>
+      <div ref={trackRef} className="product-rail-track flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-[20px] px-4 sm:gap-4 sm:px-6 lg:px-[max(2rem,calc((100vw-80rem)/2))]" role="group" aria-label={title} tabIndex={0}>
         {products.map((product, index) => (
           <div key={product.id} className="w-[74vw] shrink-0 snap-start sm:w-[74vw] md:w-[28vw] xl:w-[min(19vw,19rem)]">
             <StoreProductCard product={product} priority={index < 2} layout="rail" />

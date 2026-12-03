@@ -42,7 +42,7 @@ export function HomepageHero({ slides, settings }: { slides: HomepageSlide[]; se
 
   return (
     <section
-      className="home-hero border-b border-sand bg-paper"
+      className="home-hero overflow-hidden rounded-[20px] border-b border-sand bg-paper"
       aria-label="Featured BELLO$HXT campaigns"
       aria-roledescription="carousel"
       onMouseEnter={() => setInteractionPaused(true)}

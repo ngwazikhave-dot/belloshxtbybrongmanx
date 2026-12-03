@@ -65,7 +65,7 @@
   .product-rail-track::-webkit-scrollbar { display: none; }
   .editorial-pill { transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
   .editorial-pill:hover, .editorial-pill:focus-visible { background: #c8f31d; border-color: #c8f31d; color: #101010; }
-  .slats-bg {
+  .pattern-waves-bg {
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -74,9 +74,8 @@
     height: 100dvh;
     overflow: hidden;
     pointer-events: none;
-    opacity: .24;
   }
-  .slats-bg > .micro-slats { height: 100%; }
+  .pattern-waves-bg > .pattern-waves { height: 100%; }
 }
 
 @layer utilities {

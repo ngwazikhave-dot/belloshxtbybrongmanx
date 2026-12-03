@@ -200,7 +200,7 @@ export function FlexCarousel({
     >
       <div
         ref={viewport}
-        className="flex-carousel-viewport relative touch-pan-y overflow-hidden select-none"
+        className="flex-carousel-viewport relative touch-pan-y overflow-hidden rounded-[20px] select-none"
         style={{ height: cardHeight, perspective: "1400px" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
