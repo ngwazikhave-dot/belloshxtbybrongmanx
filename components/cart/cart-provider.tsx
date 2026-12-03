@@ -34,28 +34,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const mounted = useRef(false);
-
+  const syncRevision = useRef(0);
   const sync = useCallback(async (nextLines: CartLine[], announce: boolean) => {
+    const revision = ++syncRevision.current;
     if (!nextLines.length) {
       setItems([]);
       return;
     }
-    const result = await resolveCart(nextLines);
-    const canonical = result.items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity }));
-    setItems(result.items);
-    setLines(canonical);
-    writeCart(canonical);
-    if (announce && result.removed > 0) {
-      toast("An item is no longer available and was removed");
+    try {
+      const result = await resolveCart(nextLines);
+      if (revision !== syncRevision.current) return;
+      const canonical = result.items.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity }));
+      setItems(result.items);
+      setLines(canonical);
+      writeCart(canonical);
+      if (announce && result.removed > 0) toast("An item is no longer available and was removed");
+    } catch {
+      // Keep the last saved guest-cart edits intact when catalogue resolution is temporarily unavailable.
     }
   }, []);
 
   useEffect(() => {
-    mounted.current = true;
-    const initial = readCart();
-    setLines(initial);
-    void sync(initial, true).finally(() => setReady(true));
+    let active = true;
+    const hydrationTimer = window.setTimeout(() => {
+      const initial = readCart();
+      setLines(initial);
+      void sync(initial, true).finally(() => {
+        if (active) setReady(true);
+      });
+    }, 0);
 
     const onStorage = (event: StorageEvent) => {
       if (event.key !== CART_KEY) return;
@@ -64,7 +71,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       void sync(next, false);
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      active = false;
+      window.clearTimeout(hydrationTimer);
+      syncRevision.current += 1;
+      window.removeEventListener("storage", onStorage);
+    };
   }, [sync]);
 
   const addLine = useCallback(
@@ -112,6 +124,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const clearCart = useCallback(() => {
+    syncRevision.current += 1;
     setLines([]);
     setItems([]);
     writeCart([]);

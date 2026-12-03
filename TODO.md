@@ -1,48 +1,55 @@
-# BELLO$HXT Light-Blue Storefront Refresh — ToDo
+# BELLO$HXT Premium Editorial Storefront Refresh — ToDo
 
-## 1. Add the light-mode Ghost Fibers storefront background
+## 1. Stage 1 audit of the existing repository
 
-- [x] Add the official React Bits Ghost Fibers component and CSS to the existing app, using the supplied source, preserving its shader/props/defaults and the class name `ghost-fibers-container${className ? ` ${className}` : ''}`. Use the user-specified light-mode settings: `glowColor="#5EB4E8"`, `lineColor="#FFFFFF"`, `secondaryColor="#2F7FBE"`, `gradient="along"`, `layers={3}`, `waves={1}`, `twist={1.2}`, `threads={72}`, `volume={0.7}`, `spread={1}`, `fiberStyle="dots"`, `depthOfField={0.85}`, `hoverEffect="focus"`, `intro={true}`, `mouseInteraction={true}`, `lightMode={true}`, `glow={0.45}`, `brightness={0.85}`, `vignette={0.12}`, `particles={0.3}`, `sparkle={0.35}`, and `grain={0.04}`.
-- [x] Render exactly one canvas, fixed to the viewport behind storefront content, with `pointer-events: none`; do not cover or tint hero/product photographs. Pause autoplay and Ghost Fibers for users with `prefers-reduced-motion: reduce`.
+- [x] Inspect the existing codebase, framework, components, database shape, API routes, authentication, product management, checkout and existing functionality before changing the application.
+- [x] Report which architecture and customer/admin features already work; identify functional gaps separately from the requested visual redesign.
+  - Evidence: read-only audit covered homepage/chrome; shop/category/product; cart/checkout/orders/WhatsApp; admin/auth/catalog/order operations; assets/accessibility/performance/SEO/tests. No database query or write was made.
 
-## 2. Apply the light-blue and white visual system
+## 2. Premium editorial design system, header, homepage and footer
 
-- [x] Use `#FFFFFF`, `#E8F4FC`, and `#F4FAFE` for page/content surfaces; use `#3D8FD4` for accents/buttons, `#16324A` for text, `#5C7A90` for muted text and `#D3E6F4` for 1px borders. Do not use beige, black bars or heavy shadows.
-- [x] The header is a sticky white bar with a light-blue lower border and about 92% opacity; it stays solid on scroll. The footer is white/light blue above the fiber background.
-- [x] Preserve the existing BELLO$HXT by Brongman identity and use the existing Outfit/Fraunces fonts: geometric sans for interface type, light italic serif for hero titles.
-- [x] Keep the prompt's intended navigation where real functionality exists: Shop, New Arrivals, search and bag work; only link to existing categories/routes. Do not imply unsupported Stores, Our Story, Loyalty or customer Account functionality.
+- [x] Use the user-specified design system: main background `#101010`; secondary dark background `#242424`; light section background `#F4F1E8`; accent `#C8F31D`; secondary text `#888888`; bold condensed display typography and clean modern sans-serif body text; large fashion photography; strong whitespace, consistent spacing and clear hierarchy; subtle transitions, image hover effects and refined micro-interactions; restrained rounded corners; avoid generic template-like layouts, excessive gradients, excessive glassmorphism, clutter and unnecessary animations.
+- [x] Create a slim promotional announcement bar; sticky responsive navigation; BELLO$HXT brand logo; Home, Shop, Categories, About and Cart navigation; professional footer with contact, WhatsApp, policies and configured social links. Do not invent missing email/phone/social/policy/contact details or non-working routes.
+- [x] Create a large editorial hero with authentic admin-uploaded fashion photography, strong headline and “Shop Collection”/configured CTA. Preserve admin-managed slides/copy/links and safe destinations; never invent campaign names, customer images or product photographs.
+- [x] Provide New Arrivals, Featured Collections, Shop by Category photographic cards, Best Finds, Brand Story, How It Works and Social Media Showcase using active database data, settings, approved brand facts and existing configured links. Do not prominently show empty categories on the homepage; do not present catalogue images as customer/social testimonials.
+- [x] Keep the existing data-backed home rows, editable promo and campaign slide behavior; preserve Malawi/Lilongwe identity, configured store content and graceful catalogue-empty behavior.
 
-## 3. Upgrade the campaign hero carousel
+## 3. Shop, category, product cards and product details
 
-- [x] Use active, admin-managed campaign slides and shop-uploaded photos only. Render at least three slides when the shop has at least three; do not invent photos, collaboration identities or capsule names. When fewer active slides exist, show the available real slides and retain the existing fallback.
-- [x] The full-width hero is approximately 70vh; one photo appears per slide, with photography shown without fiber tint. Slides advance every 5 seconds, pause on hover, provide previous/next arrows and slide dots, show a thin blue active-slide progress bar, and crossfade in approximately 600ms.
-- [x] Place copy in a white card rather than over clothing. The existing Homepage campaigns manager remains the source of slide title/subtitle/link; do not hard-code “The Legacy Capsule”, “Collaboration edit” or “Creator’s Club Vol 3” unless the shop owner enters that copy.
-- [x] Respect reduced-motion preferences by stopping autoplay and passing a paused state to Ghost Fibers; the user can still change hero slides with controls.
+- [x] Provide responsive product browsing with instant search; filter by category, brand, size, condition and price; sort by newest, ascending/descending price and popularity only where supported; show total products found; provide clear filters; show a clean empty state and do not prominently show empty categories on the homepage.
+- [x] Maintain MWK currency. Product cards display consistent 4:5 actual product photography, product name, brand only when stored, MWK price, condition, available sizes, stock status, new-arrival badge where applicable, and a hover image transition. Provide quick add only when no required variant choice is needed.
+- [x] Product badges accurately represent NEW, FIRST GRADE, VERY GOOD, LOW STOCK and SOLD OUT based only on actual catalogue/stock data. Do not invent brand names or a low-stock quantity threshold; hide unsupported badge values.
+- [x] Product details provide a large image gallery with thumbnails, image zoom, mobile swipe navigation, product name/brand/price/condition, available size selector, colour selector where applicable, quantity selection validated against current stock, actual product measurements/fit only when supplied, full description, condition notes/disclosed imperfections, delivery information grounded in configured settings, related in-stock products, WhatsApp enquiry, Add to cart, and clear stock availability.
+- [x] Hide optional product attributes when no actual value is supplied. Never display placeholder measurements such as `00`. Keep current routes and real admin-managed catalogue authoritative.
 
-## 4. Present two responsive product rows and the editorial image
+## 4. Guest cart, checkout and order confirmation
 
-- [x] Show two product rows under the hero, titled from existing admin-backed copy or truthful defaults. Keep the existing admin-backed promo/editorial photograph between the rows with its editable title, credit/eyebrow and CTA where configured.
-- [x] Each swipeable product row shows four full cards plus a peek on desktop, three cards on tablet, and one plus a peek on mobile. Arrow buttons advance exactly one card; touch/trackpad scrolling remains available.
-- [x] Cards use actual BELLO$HXT products, images, names, stock and sizes. Product prices remain in MWK; do not convert to AUD without an owner-approved exchange rate. Never fabricate sizes or inventory.
-- [x] Product photos sit on a light-blue field and remain fully visible without cutting off necks, hems or logos. Show the existing `NEW` label, real name, current price, available sizes, and an alternate uploaded image on hover when one exists without layout shift.
+- [x] Preserve the existing persistent guest cart, line merge/removal/quantity adjustment, MWK subtotal, delivery modes, live catalogue re-resolution, checkout validation, idempotency, order-number/snapshot creation, private order confirmation, stock validation and WhatsApp handoff.
+  - Evidence: `components/cart/*`, `components/checkout/*`, `lib/actions/place-order.ts`, and existing Supabase order RPC/status migrations.
+- [ ] Restyle the cart as an accessible slide-out drawer and full cart page with actual product thumbnails, size/colour details, quantity adjustment, remove item, subtotal, configured delivery fee, grand total and clear empty state. Validate that stale/unavailable/duplicate unique thrift items cannot be oversold; do not change existing stock-transition semantics.
+- [x] Preserve guest checkout with full name, phone number, delivery location, optional GPS coordinates only with permission, landmark/address and additional order notes; display a final order summary before submission. Keep delivery charges configurable by admin and show manual confirmation when settings use quote mode.
+- [x] After securely saving an order, retain the unique order number and preformatted WhatsApp message containing order number, customer name/phone, products, variants, quantities, item totals, delivery fee, grand total and delivery address; use the configured store WhatsApp number.
+- [x] Do not claim payment is completed because a customer opens WhatsApp; keep order confirmation and payment confirmation separate. Do not add fake card/mobile-money functionality or alter payment data.
+- [x] Ensure transient cart-resolution errors cannot erase local cart lines and that older asynchronous sync responses cannot overwrite newer user edits.
 
-## 5. Add truthful recommendations and product quick view
+## 5. Protected admin and order management
 
-- [x] “You may also like” presents up to six unique active catalogue items not duplicated from the two homepage rows. Recommendations are based only on existing category, color, merchandising or purchase metadata. Do not invent capsule membership, “often bought together” claims or product identities. Do not repeat products merely to reach six when fewer unique eligible items exist.
-- [x] Each recommendation shows a fully visible image, name, MWK price, one short metadata-grounded reason, and an Add to bag text action. Products with required variants prompt the shopper to choose from their real available options before adding.
-- [x] Opening quick view shows two or three actual uploaded images when available, current price, actual sizes/colors and stock-aware Add to bag. Show up to three genuinely related suggestions under “Complete the look” when catalogue data supports them; no fabricated relation or size.
-- [x] Add-to-bag reuses the existing cart provider and its inventory validation; product detail links and checkout/WhatsApp behavior remain intact.
+- [x] Preserve existing secure server-side authentication/authorization, password recovery, product CRUD and image upload, category management, variants/stock/condition, homepage slide/settings editors, delivery fee configuration and order status workflows.
+  - Evidence: protected `/admin` routes/actions, Supabase Auth/admin profile checks, server-side validation and service-role operations already exist.
+- [ ] Apply a coherent, readable responsive editorial admin UI to the existing dashboard without weakening authorization or adding unsupported account provisioning.
+- [ ] Maintain overview totals for orders/revenue/stock, product CRUD and multiple image uploads, product category/size/colour/variant/stock/condition management, order/customer details and legal order status updates, delivery configuration, reports, CSV product import/export, search/filters, and truthful low-stock/sold-out alerts. Any new admin action must persist through existing secured database behavior and validate on the server; do not make test mutations to live records.
 
-## 6. Preserve real Malawi store operations and admin control
+## 6. Additional customer features, responsiveness, performance and accessibility
 
-- [x] Retain actual Supabase products, categories, admin-managed campaign images/copy, existing product/category routes, search, MWK pricing, variants and inventory checks, cart, checkout, order/WhatsApp handoff, privacy links and admin authentication.
-- [x] Do not add a currency conversion, fake size chart, unverified store address/location, new customer account/loyalty path, free/worldwide-shipping claim, or unsupported account/loyalty/store route. Do not change customer, order, stock or payment data.
-- [x] Existing admin homepage/settings fields continue to control hero copy, campaign slides, promo imagery, announcements and homepage rail labels; avoid a Supabase schema migration unless one is essential.
+- [x] Add a wishlist using local browser storage without mandatory registration; add recently viewed products, WhatsApp product sharing, a size guide only where actual size/measurement data is available, delivery/returns information and FAQs using verified current settings, contact/store information, and a WhatsApp floating contact button using the configured number. Do not invent return terms, delivery rates/times, store locations, account/loyalty features or social identities.
+- [x] Optimise product images through the existing Next Image/remote-image path using modern uploaded formats; lazy-load below-the-fold images; avoid unnecessary large JavaScript bundles.
+- [ ] Keep semantic HTML, descriptive alt text, adequate contrast, keyboard-accessible navigation and visible focus indicators; display loading, success and error states; validate forms on the server.
+- [ ] Optimise mobile, tablet and desktop: compact sticky navigation, accessible menu drawer, two-column mobile product grid where appropriate, touch-friendly controls, correctly sized images, optional bottom navigation only if it does not duplicate/obscure existing controls, and accessible WhatsApp checkout access.
+- [x] Preserve existing metadata, social sharing previews, sitemap/robots behavior and route manifest; correct only demonstrably broken placeholder metadata/assets without inventing business details.
 
-## 7. Push and verify the same production site
+## 7. Preserve business rules and verify the existing production site
 
-- [x] Run repository type checks, lint, tests and a production build; resolve confirmed issues. Have a read-only review trace the implementation against this plan and checklist.
-  - Evidence: targeted ESLint on changed source, `npx tsc --noEmit`, all seven existing tests, and `npm run build` pass. Full-repository lint was also run; it still reports 14 pre-existing errors across cart, filters, soap-bubble and tests, plus two warnings. The modified source files pass targeted ESLint. The build emits the existing Next.js middleware deprecation warning.
-- [x] Commit and push only the intended code/docs to the existing repository `ngwazikhave-dot/belloshxtbybrongmanx`, branch `main`, preserving any upstream changes. Do not force-push.
-- [x] Confirm the existing Vercel production deployment reaches `READY` and `https://belloshxtbybrongman.us.ci` serves the upgraded site. Do not create a new Vercel project or change DNS/domain ownership.
-  - Evidence at verification: the Vercel production deployment for the pushed `main` head was `READY`; `belloshxtbybrongman.us.ci` was verified on the same project and aliased to that deployment; a fresh HTTP/2 HEAD request returned `200`.
+- [x] Treat BELLO$HXT as a Malawi-based fashion store; use MWK consistently; preserve configured WhatsApp; keep guest checkout; manage products/orders through protected admin; maintain accurate unique-item inventory; protect customer data; do not introduce fake payment, delivery rates, testimonials or product stock.
+- [ ] Keep the same Supabase data/project, routes, GitHub repository `ngwazikhave-dot/belloshxtbybrongmanx`, branch `main`, Vercel project and custom domain `belloshxtbybrongman.us.ci`; do not create a project or change DNS. No production test order and no changes to customer/order/stock/payment data.
+- [x] Run targeted lint, TypeScript checks, tests and a production build. Add or update focused regression coverage for any changed pure logic; distinguish pre-existing repository-wide lint failures from new issues.
+- [ ] Review the final diff for accessibility, truthful data, and safe server/client boundaries; push intended changes to the existing `main` without force-pushing; verify the latest Vercel production deployment is READY, the custom-domain alias is unchanged and points to that deployment, and a fresh domain request succeeds.

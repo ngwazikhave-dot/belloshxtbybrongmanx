@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { productStock } from "@/lib/catalog-types";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import {
@@ -260,5 +261,5 @@ export async function getHomeData(): Promise<HomeData> {
 
 export async function getRelatedProducts(categorySlug: string, excludeId: string, limit = 4) {
   const products = await getActiveProducts();
-  return products.filter((product) => product.category?.slug === categorySlug && product.id !== excludeId).slice(0, limit);
+  return products.filter((product) => product.category?.slug === categorySlug && product.id !== excludeId && productStock(product) > 0).slice(0, limit);
 }

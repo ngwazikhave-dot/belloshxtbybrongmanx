@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/components/cart/cart-provider";
+import { useLocalLists } from "@/components/store/local-lists";
+import { WishlistToggle } from "@/components/products/wishlist-toggle";
 import { formatMWK } from "@/lib/money";
 import {
   productConditionLabel,
@@ -36,19 +38,35 @@ function labelFor(key: string, dictionary: Record<string, string>) {
   return dictionary[key] ?? key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export function ProductDetail({ product }: { product: StoreProduct }) {
+export function ProductDetail({ product, whatsappE164, productUrl }: { product: StoreProduct; whatsappE164: string; productUrl: string }) {
   const { addLine, drawerOpen } = useCart();
+  const { trackRecentlyViewed } = useLocalLists();
   const variants = product.product_variants;
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => {
+    const available = variants.filter((variant) => variant.stock_quantity > 0);
+    const colourChoices = new Set(variants.map((variant) => variant.colour).filter(Boolean));
+    return available.length === 1 || (!variants.some((variant) => variant.size) && colourChoices.size <= 1 && available.length > 0) ? available[0].id : null;
+  });
   const [index, setIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [touchX, setTouchX] = useState<number | null>(null);
+  const [zoomOpen, setZoomOpen] = useState(false);
+
+  useEffect(() => trackRecentlyViewed(product.id), [product.id, trackRecentlyViewed]);
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setZoomOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomOpen]);
 
   const selected = useMemo(() => variants.find((variant) => variant.id === selectedId) ?? null, [selectedId, variants]);
   const sizes = useMemo(() => [...new Set(variants.map((variant) => variant.size).filter(Boolean))] as string[], [variants]);
   const colours = useMemo(() => [...new Set(variants.map((variant) => variant.colour).filter(Boolean))] as string[], [variants]);
   const images = product.product_images;
-  const mainImage = selected?.image_url ? { image_url: selected.image_url, alt: product.name } : images[index] ?? productPrimaryImage(product);
+  const mainImage = images[index] ?? (selected?.image_url ? { image_url: selected.image_url, alt: product.name } : productPrimaryImage(product));
   const cutout = images.find((_, imageIndex) => imageIndex !== index);
   const unitPrice = selected?.price_override ?? product.price;
   const stock = selected ? selected.stock_quantity : variants.length ? 0 : product.stock_quantity;
@@ -88,7 +106,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
   const add = () => {
     if (allSold) return;
     if (needsChoice) {
-      toast("Choose a size first");
+      toast("Choose an available variant first");
       return;
     }
     if (stock <= 0) return;
@@ -109,7 +127,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
     <>
       <div className="mx-auto max-w-[1600px] px-4 pb-24 pt-2 sm:px-8 lg:pb-16">
         <div className="grid gap-8 lg:grid-cols-[58fr_42fr] lg:gap-10">
-          <div className="relative bg-white">
+          <div className="relative bg-card">
             <div
               className="relative mx-auto aspect-[4/5] w-full max-w-[900px] lg:aspect-[3/4]"
               onTouchStart={(event) => setTouchX(event.touches[0]?.clientX ?? null)}
@@ -135,10 +153,11 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                 </div>
               ) : null}
               {images.length > 1 ? (
-                <span className="absolute right-3 top-3 bg-white/90 px-2 py-1 text-[10px] tabular-nums tracking-[.12em] lg:hidden">
+                <span className="absolute right-3 top-3 bg-paper/90 px-2 py-1 text-[10px] tabular-nums tracking-[.12em] lg:hidden">
                   {index + 1} / {images.length}
                 </span>
               ) : null}
+              {mainImage ? <button type="button" onClick={() => setZoomOpen(true)} className="absolute bottom-3 left-3 border border-ink/30 bg-paper/90 px-3 py-2 text-[9px] font-semibold uppercase tracking-[.14em] text-ink hover:border-brass" aria-label={`Zoom image of ${product.name}`}>View larger</button> : null}
             </div>
             {images.length > 1 ? (
               <div className="flex items-center justify-center gap-2 pb-2 lg:hidden">
@@ -154,12 +173,24 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                 ))}
               </div>
             ) : null}
+            {images.length > 1 ? (
+              <div className="hidden grid-cols-6 gap-2 pb-2 lg:grid" role="group" aria-label="Product image thumbnails">
+                {images.map((image, imageIndex) => (
+                  <button key={image.id} type="button" onClick={() => setIndex(imageIndex)} aria-label={`Show product image ${imageIndex + 1}`} aria-current={imageIndex === index} className={`relative aspect-[4/5] overflow-hidden border ${imageIndex === index ? "border-brass" : "border-sand"}`}>
+                    <Image src={image.image_url} alt={image.alt || `${product.name} view ${imageIndex + 1}`} fill sizes="100px" className="object-contain" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div className="px-0 lg:sticky lg:top-20 lg:self-start lg:px-2 lg:py-2">
             <div className="mx-auto max-w-[420px] lg:mx-0">
               {product.category ? <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-stone">{product.category.name}</p> : null}
-              <h1 className="mt-3 font-display text-[clamp(2rem,5vw,2.9rem)] uppercase leading-[.95] tracking-[-.02em]">{product.name}</h1>
+              <div className="mt-3 flex items-start justify-between gap-3">
+                <h1 className="font-display text-[clamp(2rem,5vw,2.9rem)] uppercase leading-[.95] tracking-[-.02em]">{product.name}</h1>
+                <WishlistToggle id={product.id} name={product.name} className="grid h-10 w-10 shrink-0 place-items-center border border-sand bg-card text-ink transition-colors hover:border-brass hover:text-brass disabled:opacity-60" />
+              </div>
               <div className="mt-4 flex flex-wrap items-baseline gap-3">
                 <p className="text-lg tabular-nums">{formatMWK(unitPrice)}</p>
                 {product.original_price && product.original_price > unitPrice ? (
@@ -188,7 +219,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                             sold
                               ? "cursor-not-allowed border-stone/50 text-stone"
                               : active
-                                ? "border-[#3D8FD4] shadow-[inset_0_0_0_1px_#3D8FD4]"
+                                ? "border-brass shadow-[inset_0_0_0_1px_#C8F31D]"
                                 : "border-stone/60 hover:border-ink"
                           }`}
                         >
@@ -200,6 +231,8 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                   </div>
                 </fieldset>
               ) : null}
+
+              {sizes.length && measurements.length ? <a href="#size-guide" className="mt-3 inline-block text-[9px] font-semibold uppercase tracking-[.14em] text-stone underline decoration-brass underline-offset-4 hover:text-ink">Size guide · measurements</a> : null}
 
               {colours.length > 1 ? (
                 <fieldset className="mt-6">
@@ -219,7 +252,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                             sold
                               ? "cursor-not-allowed border-stone/50 text-stone"
                               : active
-                                ? "border-[#3D8FD4] shadow-[inset_0_0_0_1px_#3D8FD4]"
+                                ? "border-brass shadow-[inset_0_0_0_1px_#C8F31D]"
                                 : "border-stone/60 hover:border-ink"
                           }`}
                         >
@@ -258,10 +291,16 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                   type="button"
                   onClick={add}
                   disabled={allSold}
-                  className="h-12 border border-ink px-3 text-[10px] font-semibold uppercase tracking-[.22em] text-ink transition-colors hover:bg-ink hover:text-white disabled:border-stone/40 disabled:text-stone disabled:hover:bg-transparent"
+                  className="h-12 border border-ink px-3 text-[10px] font-semibold uppercase tracking-[.22em] text-ink transition-colors hover:bg-ink hover:text-paper disabled:border-stone/40 disabled:text-stone disabled:hover:bg-transparent"
                 >
                   {allSold ? "Sold" : "Add to cart"}
                 </button>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[9px] font-semibold uppercase tracking-[.14em]">
+                <a className="border-b border-brass pb-1 text-ink hover:text-brass" href={`https://wa.me/${whatsappE164.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi, I'm interested in ${product.name}: ${productUrl}`)}`} target="_blank" rel="noreferrer">Ask about this piece on WhatsApp</a>
+                <a className="border-b border-sand pb-1 text-stone hover:text-ink" href={`https://wa.me/?text=${encodeURIComponent(`${product.name} · ${formatMWK(unitPrice)} · ${productUrl}`)}`} target="_blank" rel="noreferrer">Share on WhatsApp</a>
+                <a className="border-b border-sand pb-1 text-stone hover:text-ink" href="/help">Delivery information</a>
               </div>
 
               <div className="mt-10 border-t border-ink/10 pt-5">
@@ -277,7 +316,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
                 {product.description ? <p className="mt-4 max-w-[62ch] whitespace-pre-line text-[15px] leading-7 text-ink">{product.description}</p> : null}
 
                 {measurements.length ? (
-                  <div className="mt-7">
+                  <div id="size-guide" className="mt-7 scroll-mt-24">
                     <h2 className="text-[10px] font-semibold uppercase tracking-[.18em] text-stone">Measurements</h2>
                     <dl className="mt-3 grid grid-cols-2 gap-y-2 text-sm">
                       {measurements.map(([key, value]) => (
@@ -309,8 +348,17 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
         </div>
       </div>
 
+      {mainImage && zoomOpen ? (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-black/95 p-4" role="dialog" aria-modal="true" aria-label={`Zoomed image of ${product.name}`} onClick={() => setZoomOpen(false)}>
+          <button type="button" onClick={() => setZoomOpen(false)} className="absolute right-4 top-4 z-10 border border-paper/50 px-4 py-2 text-xs font-semibold uppercase tracking-[.14em] text-paper" aria-label="Close image zoom">Close</button>
+          <div className="relative h-[85vh] w-full max-w-5xl" onClick={(event) => event.stopPropagation()}>
+            <Image src={mainImage.image_url} alt={mainImage.alt || product.name} fill sizes="100vw" className="object-contain" />
+          </div>
+        </div>
+      ) : null}
+
       {!drawerOpen && (!variants.length || selected) ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
             <p className="truncate text-sm tabular-nums">{formatMWK(unitPrice)}</p>
             <button

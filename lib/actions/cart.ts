@@ -9,16 +9,17 @@ type ResolveResult = { items: CartItem[]; removed: number };
 export async function resolveCart(lines: CartLine[]): Promise<ResolveResult> {
   if (!lines.length) return { items: [], removed: 0 };
   const supabase = createSupabasePublicClient();
-  if (!supabase) return { items: [], removed: lines.length };
+  if (!supabase) throw new Error("Cart catalogue resolution unavailable");
 
   const productIds = [...new Set(lines.map((line) => line.productId))];
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("products")
     .select(
       "id,slug,name,price,is_active,stock_quantity,product_images(image_url,alt,display_order),product_variants(id,size,colour,stock_quantity,price_override,is_active)",
     )
     .in("id", productIds)
     .eq("is_active", true);
+  if (error) throw new Error("Cart catalogue resolution failed");
 
   type Row = {
     id: string;

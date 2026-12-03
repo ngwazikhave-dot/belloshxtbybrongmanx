@@ -28,11 +28,11 @@ export function ProductRecommendations({ recommendations, relatedByProductId }: 
 
   return (
     <>
-      <section className="border-y border-[#D3E6F4] bg-[#F4FAFE]/75 py-14 sm:py-20" aria-labelledby="recommendations-title">
+      <section className="border-y border-sand bg-paper/75 py-14 sm:py-20" aria-labelledby="recommendations-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-7 text-center sm:mb-9">
             <p className="section-kicker">THE BELLO$HXT EDIT</p>
-            <h2 id="recommendations-title" className="mt-2 font-display text-3xl italic leading-tight text-[#16324A] sm:text-4xl">You may also like</h2>
+            <h2 id="recommendations-title" className="mt-2 font-display text-3xl italic leading-tight text-ink sm:text-4xl">You may also like</h2>
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 xl:grid-cols-6">
             {recommendations.map(({ product, reason }) => {
@@ -41,23 +41,23 @@ export function ProductRecommendations({ recommendations, relatedByProductId }: 
               return (
                 <article key={product.id} className="group min-w-0">
                   <Link href={`/product/${product.slug}`} className="block" aria-label={`View ${product.name}, ${formatMWK(product.price)}`}>
-                    <div className="relative aspect-[4/5] overflow-hidden border border-[#D3E6F4] bg-[#E8F4FC]">
+                    <div className="relative aspect-[4/5] overflow-hidden border border-sand bg-card">
                       {image ? (
                         <>
                           <Image src={image.image_url} alt={image.alt || product.name} fill sizes="(min-width: 1280px) 16vw, (min-width: 640px) 30vw, 48vw" className={`object-contain ${alternate ? "transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0" : ""}`} />
                           {alternate ? <Image src={alternate.image_url} alt={alternate.alt || `${product.name}, alternate view`} fill sizes="(min-width: 1280px) 16vw, (min-width: 640px) 30vw, 48vw" className="object-contain opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100" /> : null}
                         </>
-                      ) : <div className="grid h-full place-items-center text-[10px] font-medium uppercase tracking-[.2em] text-[#5C7A90]">BELLO$HXT</div>}
-                      {product.is_new_arrival ? <span className="absolute left-2 top-2 border border-[#D3E6F4] bg-white/95 px-2 py-1 text-[9px] font-medium uppercase tracking-[.16em] text-[#16324A]">New</span> : null}
+                      ) : <div className="grid h-full place-items-center text-[10px] font-medium uppercase tracking-[.2em] text-stone">BELLO$HXT</div>}
+                      {product.is_new_arrival ? <span className="absolute left-2 top-2 border border-sand bg-paper/95 px-2 py-1 text-[9px] font-medium uppercase tracking-[.16em] text-ink">New</span> : null}
                     </div>
                   </Link>
-                  <p className="mt-3 truncate text-[9px] font-medium uppercase tracking-[.14em] text-[#5C7A90]">{reason}</p>
-                  <Link href={`/product/${product.slug}`} className="mt-1 inline-block text-[13px] leading-5 text-[#16324A] hover:underline hover:underline-offset-4">{product.name}</Link>
-                  <p className="mt-1 text-xs font-medium tabular-nums text-[#16324A]">{formatMWK(product.price)}</p>
-                  {product.product_variants.length ? <p className="mt-2 text-[9px] uppercase tracking-[.12em] text-[#5C7A90]">Choose an available size or colour</p> : null}
+                  <p className="mt-3 truncate text-[9px] font-medium uppercase tracking-[.14em] text-stone">{reason}</p>
+                  <Link href={`/product/${product.slug}`} className="mt-1 inline-block text-[13px] leading-5 text-ink hover:underline hover:underline-offset-4">{product.name}</Link>
+                  <p className="mt-1 text-xs font-medium tabular-nums text-ink">{formatMWK(product.price)}</p>
+                  {product.product_variants.length ? <p className="mt-2 text-[9px] uppercase tracking-[.12em] text-stone">Choose an available size or colour</p> : null}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => addToBag(product)} disabled={productStock(product) <= 0} className="inline-flex min-h-10 items-center justify-center border border-[#3D8FD4] bg-[#3D8FD4] px-3 text-[9px] font-semibold uppercase tracking-[.13em] text-white transition-colors hover:bg-[#2F7FBE] disabled:cursor-not-allowed disabled:border-[#D3E6F4] disabled:bg-[#E8F4FC] disabled:text-[#5C7A90]">Add to bag</button>
-                    <button type="button" onClick={() => setQuickViewProduct(product)} className="inline-flex min-h-10 items-center justify-center border border-[#D3E6F4] bg-white px-3 text-[9px] font-medium uppercase tracking-[.13em] text-[#16324A] transition-colors hover:bg-[#E8F4FC]">Quick view</button>
+                    <button type="button" onClick={() => addToBag(product)} disabled={productStock(product) <= 0} className="inline-flex min-h-10 items-center justify-center border border-brass bg-brass px-3 text-[9px] font-semibold uppercase tracking-[.13em] text-[#101010] transition-colors hover:bg-brass/85 disabled:cursor-not-allowed disabled:border-sand disabled:bg-card disabled:text-stone">Add to bag</button>
+                    <button type="button" onClick={() => setQuickViewProduct(product)} className="inline-flex min-h-10 items-center justify-center border border-sand bg-card px-3 text-[9px] font-medium uppercase tracking-[.13em] text-ink transition-colors hover:bg-card">Quick view</button>
                   </div>
                 </article>
               );

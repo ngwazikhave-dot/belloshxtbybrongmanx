@@ -1,30 +1,68 @@
 @import "tailwindcss";
 
+:root {
+  --theme-ink: #101010;
+  --theme-paper: #f4f1e8;
+  --theme-card: #fffdf7;
+  --theme-sand: #d9d4c7;
+  --theme-stone: #666660;
+  --theme-brass: #536900;
+  --theme-sale: #9d342c;
+  color-scheme: light;
+}
+
 @theme inline {
-  --color-ink: #16324A;
-  --color-charcoal: #16324A;
-  --color-paper: #F4FAFE;
-  --color-card: #E8F4FC;
-  --color-sand: #D3E6F4;
-  --color-stone: #5C7A90;
-  --color-brass: #3D8FD4;
-  --color-sale: #8C3A2F;
-  --font-display: var(--font-fraunces);
+  --color-ink: var(--theme-ink);
+  --color-charcoal: #101010;
+  --color-paper: var(--theme-paper);
+  --color-card: var(--theme-card);
+  --color-sand: var(--theme-sand);
+  --color-stone: var(--theme-stone);
+  --color-brass: var(--theme-brass);
+  --color-sale: var(--theme-sale);
+  --font-display: var(--font-barlow);
   --font-sans: var(--font-outfit);
 }
 
 @layer base {
-  html { background: #F4FAFE; scroll-behavior: smooth; }
-  body { background: #F4FAFE; color: #16324A; font-family: var(--font-outfit), sans-serif; }
-  :focus-visible { outline: 2px solid #3D8FD4; outline-offset: 3px; }
-  ::selection { color: #FFFFFF; background: #3D8FD4; }
+  html { background: var(--theme-paper); scroll-behavior: smooth; }
+  body { background: var(--theme-paper); color: var(--theme-ink); font-family: var(--font-outfit), sans-serif; }
+  :focus-visible { outline: 2px solid #c8f31d; outline-offset: 3px; }
+  ::selection { color: #101010; background: #c8f31d; }
+  button, input, select, textarea { font: inherit; }
 }
 
 @layer components {
-  .section-kicker { @apply text-[9px] font-medium uppercase tracking-[.2em] text-[#5C7A90] sm:text-[10px]; }
+  .admin-theme {
+    --theme-ink: #101010;
+    --theme-paper: #f4f1e8;
+    --theme-card: #fffdf7;
+    --theme-sand: #d9d4c7;
+    --theme-stone: #666660;
+    --theme-brass: #536900;
+    --theme-sale: #9d342c;
+    color-scheme: light;
+    background: var(--theme-paper);
+    color: var(--theme-ink);
+  }
+  .storefront-theme {
+    --theme-ink: #f4f1e8;
+    --theme-paper: #101010;
+    --theme-card: #242424;
+    --theme-sand: #41413b;
+    --theme-stone: #888888;
+    --theme-brass: #c8f31d;
+    --theme-sale: #ff8174;
+    color-scheme: dark;
+    min-height: 100vh;
+    background: var(--theme-paper);
+    color: var(--theme-ink);
+  }
+  .section-kicker { @apply text-[9px] font-medium uppercase tracking-[.2em] text-stone sm:text-[10px]; }
   .product-rail-track { scrollbar-width: none; -ms-overflow-style: none; }
   .product-rail-track::-webkit-scrollbar { display: none; }
-  .editorial-pill:hover, .editorial-pill:focus-visible { background: #3D8FD4; color: #fff; }
+  .editorial-pill { transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
+  .editorial-pill:hover, .editorial-pill:focus-visible { background: #c8f31d; border-color: #c8f31d; color: #101010; }
   .fiber-bg {
     position: fixed;
     inset: 0;
@@ -34,7 +72,7 @@
     height: 100dvh;
     overflow: hidden;
     pointer-events: none;
-    opacity: 0.42;
+    opacity: 0.055;
   }
   .fiber-bg > .ghost-fibers-container { height: 100%; }
   .hero-slide-progress { transform: scaleX(0); transform-origin: left center; }

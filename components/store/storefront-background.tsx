@@ -1,38 +1,37 @@
 "use client";
 
 import GhostFibers from "@/components/store/ghost-fibers/GhostFibers";
-import { useReducedMotion } from "@/components/store/use-reduced-motion";
 
 export function StorefrontBackground() {
-  const reducedMotion = useReducedMotion();
-
   return (
     <div className="fiber-bg" aria-hidden="true">
       <GhostFibers
-        glowColor="#5EB4E8"
-        lineColor="#FFFFFF"
-        secondaryColor="#2F7FBE"
+        glowColor="#C8F31D"
+        lineColor="#F4F1E8"
+        secondaryColor="#6C7A22"
         gradient="along"
-        layers={3}
-        waves={1}
-        twist={1.2}
-        threads={72}
-        volume={0.7}
-        spread={1}
-        fiberStyle="dots"
-        depthOfField={0.85}
-        hoverEffect="focus"
-        intro={true}
-        mouseInteraction={true}
-        lightMode={true}
-        glow={0.45}
-        brightness={0.85}
+        speed={0}
+        layers={2}
+        waves={0.15}
+        twist={0.8}
+        threads={24}
+        volume={0.4}
+        spread={0.75}
+        fiberStyle="lines"
+        depthOfField={0.2}
+        hoverEffect="none"
+        intro={false}
+        mouseInteraction={false}
+        pulseOnClick={false}
+        lightMode={false}
+        glow={0}
+        brightness={0.22}
         vignette={0.12}
-        particles={0.3}
-        sparkle={0.35}
-        grain={0.04}
+        particles={0}
+        sparkle={0}
+        grain={0.01}
         dpr={1}
-        paused={reducedMotion}
+        paused
       />
     </div>
   );
