@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatMWK } from "@/lib/money";
+import { formatMWK, formatMWKAmount } from "@/lib/money";
 import { productConditionLabel, productPrimaryImage, productStock, type StoreProduct } from "@/lib/catalog-types";
 import { QuickAddButton } from "@/components/products/quick-add-button";
 import { WishlistToggle } from "@/components/products/wishlist-toggle";
@@ -27,8 +27,8 @@ export function StoreProductCard({
   ].filter((badge): badge is string => Boolean(badge));
 
   return (
-    <article className="group min-w-0">
-      <div className={`relative overflow-hidden rounded-[14px] border border-sand bg-card ${layout === "rail" ? "aspect-[4/5]" : "aspect-[4/5]"}`}>
+    <article className="group min-w-0 overflow-hidden rounded-[14px] border border-sand/70 bg-[#101010]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#242424]">
         <Link href={`/product/${product.slug}`} className="block h-full" aria-label={`View ${product.name}, ${formatMWK(product.price)}`}>
           {image ? (
             <>
@@ -43,7 +43,7 @@ export function StoreProductCard({
         <WishlistToggle id={product.id} name={product.name} />
       </div>
 
-      <div className="pt-3">
+      <div className="bg-[#101010] px-3 pb-3 pt-3 sm:px-4">
         {product.category ? <p className="mb-1 truncate text-[9px] font-medium uppercase tracking-[.16em] text-stone">{product.category.name}</p> : null}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -52,9 +52,17 @@ export function StoreProductCard({
           </div>
           <span className="shrink-0 text-right text-[8px] uppercase tracking-[.12em] text-stone">{productConditionLabel(product)}</span>
         </div>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <p className="text-[12px] font-medium tabular-nums text-ink">{formatMWK(product.price)}</p>
-          {product.original_price && product.original_price > product.price ? <p className="text-[10px] tabular-nums text-stone line-through">{formatMWK(product.original_price)}</p> : null}
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className="inline-flex items-baseline gap-1.5 text-[#F4F1E8]">
+            <span className="text-[9px] font-semibold uppercase tracking-[.08em]">MWK</span>
+            <span className="text-[16px] font-semibold leading-none tabular-nums">{formatMWKAmount(product.price)}</span>
+          </p>
+          {product.original_price && product.original_price > product.price ? (
+            <p className="inline-flex items-baseline gap-1 text-stone">
+              <span className="text-[9px] font-medium uppercase tracking-[.06em]">MWK</span>
+              <s className="text-[11px] tabular-nums">{formatMWKAmount(product.original_price)}</s>
+            </p>
+          ) : null}
         </div>
         {availableSizes.length ? <p className="mt-2 text-[9px] uppercase tracking-[.12em] text-stone" aria-label="Available sizes">Sizes: {availableSizes.join(" · ")}</p> : null}
         <QuickAddButton product={product} stock={stock} />

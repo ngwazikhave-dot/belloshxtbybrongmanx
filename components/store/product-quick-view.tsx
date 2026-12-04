@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
-import { formatMWK } from "@/lib/money";
+import { formatMWKAmount } from "@/lib/money";
 import { productStock, productUnitPrice, variantLabel, type StoreProduct, type StoreVariant } from "@/lib/catalog-types";
 
 type QuickViewImage = { url: string; alt: string };
@@ -28,14 +28,13 @@ export function ProductQuickView({
   const [imageIndex, setImageIndex] = useState(0);
   const variants = product.product_variants;
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? null;
+  const currentPrice = productUnitPrice(product, selectedVariant);
   const availableStock = selectedVariant ? selectedVariant.stock_quantity : variants.length ? 0 : product.stock_quantity;
-  const gallery = useMemo<QuickViewImage[]>(() => {
-    const images: QuickViewImage[] = product.product_images.map((image) => ({ url: image.image_url, alt: image.alt || product.name }));
-    if (selectedVariant?.image_url && !images.some((image) => image.url === selectedVariant.image_url)) {
-      images.push({ url: selectedVariant.image_url, alt: `${product.name}${variantLabel(selectedVariant) ? `, ${variantLabel(selectedVariant)}` : ""}` });
-    }
-    return images.slice(0, 3);
-  }, [product.name, product.product_images, selectedVariant]);
+  const galleryItems: QuickViewImage[] = product.product_images.map((image) => ({ url: image.image_url, alt: image.alt || product.name }));
+  if (selectedVariant?.image_url && !galleryItems.some((image) => image.url === selectedVariant.image_url)) {
+    galleryItems.push({ url: selectedVariant.image_url, alt: `${product.name}${variantLabel(selectedVariant) ? `, ${variantLabel(selectedVariant)}` : ""}` });
+  }
+  const gallery = galleryItems.slice(0, 3);
   const totalStock = productStock(product);
 
   useEffect(() => {
@@ -77,7 +76,7 @@ export function ProductQuickView({
 
       <div className="grid lg:grid-cols-2">
         <div className="bg-card p-3 sm:p-5">
-          <div className="relative aspect-square overflow-hidden bg-paper">
+          <div className="relative aspect-square overflow-hidden bg-[#242424]">
             {gallery[imageIndex] ? (
               <Image src={gallery[imageIndex].url} alt={gallery[imageIndex].alt} fill sizes="(min-width: 1024px) 45vw, 90vw" className="object-contain" />
             ) : (
@@ -87,7 +86,7 @@ export function ProductQuickView({
           {gallery.length > 1 ? (
             <div className="mt-3 grid grid-cols-3 gap-2" aria-label="Product images">
               {gallery.map((image, index) => (
-                <button key={image.url} type="button" onClick={() => setImageIndex(index)} aria-label={`Show image ${index + 1}`} aria-pressed={imageIndex === index} className={`relative aspect-square border bg-card ${imageIndex === index ? "border-brass" : "border-sand"}`}>
+                <button key={image.url} type="button" onClick={() => setImageIndex(index)} aria-label={`Show image ${index + 1}`} aria-pressed={imageIndex === index} className={`relative aspect-square border bg-[#242424] ${imageIndex === index ? "border-brass" : "border-sand"}`}>
                   <Image src={image.url} alt="" fill sizes="25vw" className="object-contain" />
                 </button>
               ))}
@@ -98,8 +97,13 @@ export function ProductQuickView({
         <div className="p-5 sm:p-8 lg:p-10">
           {product.category ? <p className="section-kicker">{product.category.name}</p> : null}
           <h2 id="quick-view-title" className="mt-2 font-display text-3xl italic leading-tight sm:text-4xl">{product.name}</h2>
-          <p className="mt-3 text-base font-medium tabular-nums">{formatMWK(productUnitPrice(product, selectedVariant))}</p>
-          {product.original_price ? <p className="mt-1 text-xs text-stone line-through">{formatMWK(product.original_price)}</p> : null}
+          <div className="mt-4 inline-flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1 border border-sand bg-[#101010] px-4 py-3">
+            <p className="inline-flex items-baseline gap-1.5 text-[#F4F1E8]">
+              <span className="text-[9px] font-semibold uppercase tracking-[.08em]">MWK</span>
+              <span className="text-[16px] font-semibold tabular-nums">{formatMWKAmount(currentPrice)}</span>
+            </p>
+            {product.original_price && product.original_price > currentPrice ? <p className="inline-flex items-baseline gap-1 text-stone"><span className="text-[9px] font-medium uppercase tracking-[.06em]">MWK</span><s className="text-[11px] tabular-nums">{formatMWKAmount(product.original_price)}</s></p> : null}
+          </div>
 
           {variants.length ? (
             <fieldset className="mt-6">
@@ -142,11 +146,24 @@ export function ProductQuickView({
               const image = item.product_images[0];
               return (
                 <Link key={item.id} href={`/product/${item.slug}`} onClick={onClose} className="group min-w-0">
-                  <div className="relative aspect-square overflow-hidden bg-card">
+                  <div className="relative aspect-square overflow-hidden bg-[#242424]">
                     {image ? <Image src={image.image_url} alt={image.alt || item.name} fill sizes="30vw" className="object-contain transition-transform duration-300 group-hover:scale-[1.02]" /> : null}
                   </div>
-                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-ink">{item.name}</p>
-                  <p className="mt-1 text-[10px] tabular-nums text-stone">{formatMWK(item.price)}</p>
+                  <div className="bg-[#101010] px-2 pb-2 pt-2">
+                    <p className="line-clamp-2 text-xs leading-5 text-ink">{item.name}</p>
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+                      <p className="inline-flex items-baseline gap-1 text-[#F4F1E8]">
+                        <span className="text-[8px] font-semibold uppercase tracking-[.05em]">MWK</span>
+                        <span className="text-[15px] font-semibold tabular-nums">{formatMWKAmount(item.price)}</span>
+                      </p>
+                      {item.original_price && item.original_price > item.price ? (
+                        <p className="inline-flex items-baseline gap-1 text-stone">
+                          <span className="text-[7px] font-medium uppercase tracking-[.04em]">MWK</span>
+                          <s className="text-[9px] tabular-nums">{formatMWKAmount(item.original_price)}</s>
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
                 </Link>
               );
             })}

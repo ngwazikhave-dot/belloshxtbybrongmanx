@@ -128,7 +128,7 @@ export const defaultSettings: StoreSettings = {
   announcement_href: "/shop",
   homepage_hero_eyebrow: "BELLO$HXT BY BRONGMAN · LILONGWE",
   homepage_hero_title: "The pieces worth finding.",
-  homepage_hero_cta_label: "Shop the edit",
+  homepage_hero_cta_label: "Shop Fits",
   homepage_hero_cta_href: "/shop",
   homepage_categories_eyebrow: "THE EDIT",
   homepage_categories_title: "Shop by category.",

@@ -264,7 +264,7 @@ function HomePageFallback() {
         <div>
           <p className="section-kicker text-brass">BELLO$HXT BY BRONGMAN · LILONGWE</p>
           <h1 className="mt-4 max-w-[8ch] font-display text-6xl font-semibold uppercase leading-[.82] text-ink sm:text-8xl">The pieces worth finding.</h1>
-          <Link href="/shop" className="editorial-pill mt-7 inline-flex min-h-12 items-center justify-center border border-brass bg-brass px-7 text-[10px] font-semibold uppercase tracking-[.18em] text-[#101010]">Shop the edit</Link>
+          <Link href="/shop" className="editorial-pill mt-7 inline-flex min-h-12 w-full items-center justify-center border border-brass bg-brass px-7 text-[10px] font-semibold uppercase tracking-[.18em] text-[#101010] sm:w-auto">Shop Fits</Link>
         </div>
       </div>
     </section>

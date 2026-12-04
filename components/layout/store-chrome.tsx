@@ -24,8 +24,8 @@ export function AnnouncementBar({ settings }: { settings: StoreSettings }) {
   if (!settings.announcement_enabled || !settings.announcement_text) return null;
   const href = safeHref(settings.announcement_href);
   return (
-    <div className="flex min-h-9 items-center justify-center gap-2 border-b border-brass/30 bg-brass px-3 py-1 text-center text-[9px] font-semibold uppercase tracking-[.15em] text-[#101010] sm:min-h-9 sm:text-[10px]">
-      <span>{settings.announcement_text}</span>
+    <div className="flex min-h-9 max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 border-b border-brass/30 bg-brass px-3 py-1 text-center text-[9px] font-semibold uppercase tracking-[.08em] text-[#101010] sm:min-h-9 sm:text-[10px] sm:tracking-[.15em]">
+      <span className="max-w-full">{settings.announcement_text}</span>
       {href && settings.announcement_link_label ? <Link href={href} className="shrink-0 underline underline-offset-2">{settings.announcement_link_label}</Link> : null}
     </div>
   );
@@ -69,10 +69,10 @@ export function StoreHeader({ categories, settings }: { categories: StoreCategor
           </nav>
 
           <div className="ml-auto flex items-center gap-0.5">
-            <Link href="/shop#search" className="grid h-11 w-10 place-items-center" aria-label="Search products">
+            <Link href="/shop#search" className="grid h-11 w-11 place-items-center" aria-label="Search products">
               <Search size={18} strokeWidth={1.5} />
             </Link>
-            <Link href="/wishlist" className="hidden h-11 w-10 place-items-center sm:grid" aria-label="Wishlist">
+            <Link href="/wishlist" className="hidden h-11 w-11 place-items-center sm:grid" aria-label="Wishlist">
               <Heart size={18} strokeWidth={1.5} />
             </Link>
             <button type="button" onClick={openDrawer} className="relative grid h-11 w-11 place-items-center" aria-label={`Open bag, ${count} items`}>
@@ -147,7 +147,7 @@ export function StoreFooter({ settings }: { settings: StoreSettings }) {
 
 export function WhatsAppFab({ settings }: { settings: StoreSettings }) {
   return (
-    <a href={`https://wa.me/${settings.whatsapp_e164.replace(/\D/g, "")}?text=${encodeURIComponent("Hello BELLO$HXT by Brongman!")}`} aria-label="WhatsApp the shop" className="fixed bottom-20 right-4 z-30 grid h-12 w-12 place-items-center border border-[#101010] bg-brass text-[#101010] shadow-[0_8px_28px_rgba(0,0,0,.25)] transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6">
+    <a href={`https://wa.me/${settings.whatsapp_e164.replace(/\D/g, "")}?text=${encodeURIComponent("Hello BELLO$HXT by Brongman!")}`} aria-label="WhatsApp the shop" className="fixed bottom-[calc(5rem_+_env(safe-area-inset-bottom))] right-4 z-30 grid h-12 w-12 place-items-center border border-[#101010] bg-brass text-[#101010] shadow-[0_8px_28px_rgba(0,0,0,.25)] transition-transform hover:-translate-y-0.5 sm:bottom-6 sm:right-6">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden>
         <path d="M12.04 2c-5.5 0-9.96 4.46-9.96 9.96 0 1.76.46 3.48 1.34 5L2 22l5.16-1.35a9.9 9.9 0 0 0 4.88 1.27h.01c5.5 0 9.96-4.46 9.96-9.96C22.01 6.46 17.54 2 12.04 2Zm0 18.2h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.81.83-3.02-.2-.31a8.18 8.18 0 0 1-1.26-4.37c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.21-8.25 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.7-.8-.23-.09-.4-.13-.56.12-.17.25-.64.8-.79.97-.14.17-.29.19-.54.06-.25-.12-1.06-.39-2.02-1.25-.75-.67-1.25-1.49-1.4-1.74-.14-.25-.01-.39.11-.51.11-.11.25-.29.37-.44.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.86-.87 2.09 0 1.23.9 2.42 1.02 2.59.12.17 1.76 2.69 4.26 3.77.6.26 1.06.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.23-.17-.48-.29Z" />
       </svg>

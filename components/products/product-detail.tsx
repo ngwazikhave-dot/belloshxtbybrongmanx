@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useCart } from "@/components/cart/cart-provider";
 import { useLocalLists } from "@/components/store/local-lists";
 import { WishlistToggle } from "@/components/products/wishlist-toggle";
-import { formatMWK } from "@/lib/money";
+import { formatMWK, formatMWKAmount } from "@/lib/money";
 import {
   productConditionLabel,
   productPrimaryImage,
@@ -127,9 +127,9 @@ export function ProductDetail({ product, whatsappE164, productUrl }: { product: 
     <>
       <div className="mx-auto max-w-[1600px] px-4 pb-24 pt-2 sm:px-8 lg:pb-16">
         <div className="grid gap-8 lg:grid-cols-[58fr_42fr] lg:gap-10">
-          <div className="relative bg-card">
+          <div className="relative bg-[#242424]">
             <div
-              className="relative mx-auto aspect-[4/5] w-full max-w-[900px] lg:aspect-[3/4]"
+              className="relative mx-auto aspect-[4/5] w-full max-w-[900px] bg-[#242424] lg:aspect-[3/4]"
               onTouchStart={(event) => setTouchX(event.touches[0]?.clientX ?? null)}
               onTouchEnd={(event) => {
                 if (touchX === null) return;
@@ -176,7 +176,7 @@ export function ProductDetail({ product, whatsappE164, productUrl }: { product: 
             {images.length > 1 ? (
               <div className="hidden grid-cols-6 gap-2 pb-2 lg:grid" role="group" aria-label="Product image thumbnails">
                 {images.map((image, imageIndex) => (
-                  <button key={image.id} type="button" onClick={() => setIndex(imageIndex)} aria-label={`Show product image ${imageIndex + 1}`} aria-current={imageIndex === index} className={`relative aspect-[4/5] overflow-hidden border ${imageIndex === index ? "border-brass" : "border-sand"}`}>
+                  <button key={image.id} type="button" onClick={() => setIndex(imageIndex)} aria-label={`Show product image ${imageIndex + 1}`} aria-current={imageIndex === index} className={`relative aspect-[4/5] overflow-hidden border bg-[#242424] ${imageIndex === index ? "border-brass" : "border-sand"}`}>
                     <Image src={image.image_url} alt={image.alt || `${product.name} view ${imageIndex + 1}`} fill sizes="100px" className="object-contain" />
                   </button>
                 ))}
@@ -191,12 +191,16 @@ export function ProductDetail({ product, whatsappE164, productUrl }: { product: 
                 <h1 className="font-display text-[clamp(2rem,5vw,2.9rem)] uppercase leading-[.95] tracking-[-.02em]">{product.name}</h1>
                 <WishlistToggle id={product.id} name={product.name} className="grid h-10 w-10 shrink-0 place-items-center border border-sand bg-card text-ink transition-colors hover:border-brass hover:text-brass disabled:opacity-60" />
               </div>
-              <div className="mt-4 flex flex-wrap items-baseline gap-3">
-                <p className="text-lg tabular-nums">{formatMWK(unitPrice)}</p>
+              <div className="mt-4 inline-flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1 border border-sand bg-[#101010] px-4 py-3">
+                <p className="inline-flex items-baseline gap-1.5 text-[#F4F1E8]">
+                  <span className="text-[9px] font-semibold uppercase tracking-[.08em]">MWK</span>
+                  <span className="text-lg font-semibold tabular-nums">{formatMWKAmount(unitPrice)}</span>
+                </p>
                 {product.original_price && product.original_price > unitPrice ? (
-                  <p className="text-sm text-stone">
+                  <p className="inline-flex items-baseline gap-1 text-stone">
                     <span className="sr-only">Previous price </span>
-                    <s className="tabular-nums">{formatMWK(product.original_price)}</s>
+                    <span className="text-[9px] font-medium uppercase tracking-[.06em]">MWK</span>
+                    <s className="text-sm tabular-nums">{formatMWKAmount(product.original_price)}</s>
                   </p>
                 ) : null}
               </div>
@@ -358,9 +362,12 @@ export function ProductDetail({ product, whatsappE164, productUrl }: { product: 
       ) : null}
 
       {!drawerOpen && (!variants.length || selected) ? (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-sand bg-[#101010] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
-            <p className="truncate text-sm tabular-nums">{formatMWK(unitPrice)}</p>
+            <p className="inline-flex min-w-0 items-baseline gap-1.5 truncate text-[#F4F1E8]">
+              <span className="shrink-0 text-[9px] font-semibold uppercase tracking-[.08em]">MWK</span>
+              <span className="truncate text-[16px] font-semibold tabular-nums">{formatMWKAmount(unitPrice)}</span>
+            </p>
             <button
               type="button"
               onClick={add}

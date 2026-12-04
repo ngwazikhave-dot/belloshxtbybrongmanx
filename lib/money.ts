@@ -1,6 +1,10 @@
+export function formatMWKAmount(amount: number | null | undefined) {
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return "—";
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount);
+}
+
 export function formatMWK(amount: number | null | undefined) {
-  if (amount === null || amount === undefined || Number.isNaN(amount)) return "MWK —";
-  return `MWK ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`;
+  return `MWK ${formatMWKAmount(amount)}`;
 }
 
 export function formatOrderDate(value: string) {

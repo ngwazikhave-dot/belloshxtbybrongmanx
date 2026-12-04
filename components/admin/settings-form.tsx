@@ -49,7 +49,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
     announcement_href: settings.announcement_href ?? "",
     homepage_hero_eyebrow: settings.homepage_hero_eyebrow,
     homepage_hero_title: settings.homepage_hero_title,
-    homepage_hero_cta_label: settings.homepage_hero_cta_label,
+    homepage_hero_cta_label: /^shop the edit$/i.test(settings.homepage_hero_cta_label.trim()) ? "Shop Fits" : settings.homepage_hero_cta_label,
     homepage_hero_cta_href: settings.homepage_hero_cta_href ?? "",
     homepage_categories_eyebrow: settings.homepage_categories_eyebrow,
     homepage_categories_title: settings.homepage_categories_title,

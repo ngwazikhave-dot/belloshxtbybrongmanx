@@ -89,7 +89,7 @@ export async function saveSettings(payload: unknown) {
       announcement_href: input.announcement_href || null,
       homepage_hero_eyebrow: input.homepage_hero_eyebrow ?? "BELLO$HXT BY BRONGMAN · LILONGWE",
       homepage_hero_title: input.homepage_hero_title ?? "The pieces worth finding.",
-      homepage_hero_cta_label: input.homepage_hero_cta_label ?? "Shop the edit",
+      homepage_hero_cta_label: input.homepage_hero_cta_label ?? "Shop Fits",
       homepage_hero_cta_href: input.homepage_hero_cta_href || "/shop",
       homepage_categories_eyebrow: input.homepage_categories_eyebrow ?? "THE EDIT",
       homepage_categories_title: input.homepage_categories_title ?? "Shop by category.",
