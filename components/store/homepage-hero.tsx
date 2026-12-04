@@ -95,12 +95,15 @@ export function HomepageHero({ slides, settings }: { slides: HomepageSlide[]; se
       }}
     >
       <div className="grid grid-cols-1 lg:min-h-[min(78svh,860px)] lg:grid-cols-[minmax(0,1.55fr)_minmax(24rem,.9fr)]">
-        <div className="relative aspect-[16/10] w-full min-w-0 overflow-hidden bg-card lg:aspect-auto lg:min-h-[min(78svh,860px)]">
+        <div
+          className="relative aspect-[4/3] w-full min-w-0 overflow-hidden bg-card lg:aspect-auto lg:min-h-[min(78svh,860px)]"
+          style={{ backgroundColor: active ? slideBackgrounds[active.id] : undefined }}
+        >
           {slides.length ? slides.map((slide, slideIndex) => (
             <div
               key={slide.id}
               aria-hidden={slideIndex !== index}
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${slideIndex === index ? "opacity-100" : "opacity-0"}`}
+              className={`pointer-events-none absolute inset-x-0 top-0 bottom-14 transition-opacity duration-500 lg:inset-0 ${slideIndex === index ? "opacity-100" : "opacity-0"}`}
               style={{ backgroundColor: slideBackgrounds[slide.id] }}
             >
               <Image
@@ -125,7 +128,7 @@ export function HomepageHero({ slides, settings }: { slides: HomepageSlide[]; se
 
           {canAdvance ? (
             <>
-              <div className="absolute inset-x-3 bottom-5 z-20 flex items-center justify-between sm:inset-x-6">
+              <div className="absolute inset-x-3 bottom-1 z-20 flex items-center justify-between sm:inset-x-6 lg:bottom-5">
                 <button type="button" onClick={() => move(-1)} aria-label="Previous campaign" className="grid h-11 w-11 place-items-center border border-paper/50 bg-black/60 text-paper transition-colors hover:border-brass hover:text-brass">
                   <ArrowLeft size={18} strokeWidth={1.5} />
                 </button>
